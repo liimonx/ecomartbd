@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, fetchCsrf } from "@/lib/api";
+import { Button } from "@shohojdhara/atomix";
+import { Form, FormGroup, Input } from "@shohojdhara/atomix/forms";
 
 export default function RegisterForm() {
   const router = useRouter();
@@ -16,23 +18,37 @@ export default function RegisterForm() {
     router.push("/");
   };
 
+  const fields = [
+    { key: "name", type: "text", label: "Name", placeholder: "Name" },
+    { key: "email", type: "email", label: "Email", placeholder: "Email" },
+    { key: "password", type: "password", label: "Password", placeholder: "Password" },
+    { key: "password_confirmation", type: "password", label: "Confirm Password", placeholder: "Confirm password" },
+  ] as const;
+
   return (
-    <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem", maxWidth: 360, margin: "4rem auto" }}>
-      <h1 style={{ fontSize: "1.5rem", fontWeight: 600 }}>Register</h1>
-      {error && <p style={{ color: "red", fontSize: "0.875rem" }}>{error}</p>}
-      {(["name", "email", "password", "password_confirmation"] as const).map((field) => (
-        <input
-          key={field}
-          type={field.includes("password") ? "password" : field === "email" ? "email" : "text"}
-          placeholder={field.replace("_", " ")}
-          value={form[field]}
-          onChange={(e) => setForm((f) => ({ ...f, [field]: e.target.value }))}
-          required
-          style={{ border: "1px solid #ccc", borderRadius: 4, padding: "0.5rem 0.75rem" }}
-        />
-      ))}
-      <button type="submit" style={{ background: "#111", color: "#fff", padding: "0.5rem", borderRadius: 4, border: "none", cursor: "pointer" }}>Register</button>
-      <p style={{ fontSize: "0.875rem", textAlign: "center" }}>Have an account? <a href="/login">Login</a></p>
-    </form>
+    <div style={{ maxWidth: 400, margin: "4rem auto", padding: "0 1rem" }}>
+      <h1 style={{ fontSize: "1.5rem", fontWeight: 600, marginBottom: "1.5rem" }}>Register</h1>
+      <Form onSubmit={handleSubmit}>
+        {error && <p style={{ color: "var(--atomix-color-danger, red)", fontSize: "0.875rem", marginBottom: "0.5rem" }}>{error}</p>}
+        {fields.map(({ key, type, label, placeholder }) => (
+          <FormGroup key={key} label={label} htmlFor={key} required>
+            <Input
+              id={key}
+              type={type}
+              placeholder={placeholder}
+              value={form[key]}
+              onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+              required
+              fullWidth
+              showPasswordToggle={type === "password"}
+            />
+          </FormGroup>
+        ))}
+        <Button type="submit" variant="dark" fullWidth>Register</Button>
+      </Form>
+      <p style={{ fontSize: "0.875rem", textAlign: "center", marginTop: "1rem" }}>
+        Have an account? <a href="/login">Login</a>
+      </p>
+    </div>
   );
 }

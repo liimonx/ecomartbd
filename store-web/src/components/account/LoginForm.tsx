@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { api, fetchCsrf } from "@/lib/api";
+import { Button } from "@shohojdhara/atomix";
+import { Form, FormGroup, Input } from "@shohojdhara/atomix/forms";
 
 export default function LoginForm() {
   const router = useRouter();
@@ -17,13 +19,38 @@ export default function LoginForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1rem", maxWidth: 360, margin: "4rem auto" }}>
-      <h1 style={{ fontSize: "1.5rem", fontWeight: 600 }}>Login</h1>
-      {error && <p style={{ color: "red", fontSize: "0.875rem" }}>{error}</p>}
-      <input type="email" placeholder="Email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required style={{ border: "1px solid #ccc", borderRadius: 4, padding: "0.5rem 0.75rem" }} />
-      <input type="password" placeholder="Password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required style={{ border: "1px solid #ccc", borderRadius: 4, padding: "0.5rem 0.75rem" }} />
-      <button type="submit" style={{ background: "#111", color: "#fff", padding: "0.5rem", borderRadius: 4, border: "none", cursor: "pointer" }}>Login</button>
-      <p style={{ fontSize: "0.875rem", textAlign: "center" }}>No account? <a href="/register">Register</a></p>
-    </form>
+    <div style={{ maxWidth: 400, margin: "4rem auto", padding: "0 1rem" }}>
+      <h1 style={{ fontSize: "1.5rem", fontWeight: 600, marginBottom: "1.5rem" }}>Login</h1>
+      <Form onSubmit={handleSubmit}>
+        {error && <p style={{ color: "var(--atomix-color-danger, red)", fontSize: "0.875rem", marginBottom: "0.5rem" }}>{error}</p>}
+        <FormGroup label="Email" htmlFor="email" required>
+          <Input
+            id="email"
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
+            required
+            fullWidth
+          />
+        </FormGroup>
+        <FormGroup label="Password" htmlFor="password" required>
+          <Input
+            id="password"
+            type="password"
+            placeholder="Password"
+            value={form.password}
+            onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))}
+            required
+            fullWidth
+            showPasswordToggle
+          />
+        </FormGroup>
+        <Button type="submit" variant="dark" fullWidth>Login</Button>
+      </Form>
+      <p style={{ fontSize: "0.875rem", textAlign: "center", marginTop: "1rem" }}>
+        No account? <a href="/register">Register</a>
+      </p>
+    </div>
   );
 }
