@@ -87,7 +87,7 @@ export default function SingleProduct({ product }: { product: Product }) {
             )}
           </div>
 
-          <Rating value={4} readOnly />
+          <Rating value={4} readOnly id="product-rating" />
 
           <p className="u-text-body u-text-dark">{product.description}</p>
 
