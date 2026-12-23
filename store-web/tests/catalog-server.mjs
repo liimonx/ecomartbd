@@ -22,6 +22,12 @@ createServer((request, response) => {
     response.writeHead(200, { "Content-Type": "application/json" });
     response.end(JSON.stringify({ data, meta }));
   }
+  if (pathname === "/api/catalog/settings") return send({
+    currency: "BDT", price_bands: [
+      { key: "0-250", min: "0.00", max: "250.00" }, { key: "250-500", min: "250.00", max: "500.00" },
+      { key: "500-1000", min: "500.00", max: "1000.00" }, { key: "1000+", min: "1000.00", max: null },
+    ],
+  });
   function page(items, collection) {
     const current_page = Number(params.get("page") || 1);
     const per_page = Number(params.get("per_page") || 12);

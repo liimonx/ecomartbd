@@ -29,7 +29,7 @@ class CheckoutConcurrencyTest extends TestCase
     {
         $id = User::factory()->create()->id;
         Cart::create(['user_id' => $id])->items()->create([
-            'variant_id' => 1, 'quantity' => 1, 'quoted_price_minor' => 699,
+            'variant_id' => 1, 'quantity' => 1, 'quoted_price_minor' => 69900,
         ]);
 
         return $id;

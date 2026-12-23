@@ -21,7 +21,7 @@
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BKASH_SANDBOX_ENABLED" value="false" force="true"/>
-        <env name="STORE_CURRENCY" value="USD" force="true"/>
+        <env name="STORE_BDT_PRICE_BREAKS" value="250,500,1000" force="true"/>
         <env name="STORE_SHIPPING_MINOR" value="0" force="true"/>
         <env name="STORE_TAX_BPS" value="0" force="true"/>
         <env name="STORE_DISCOUNT_BPS" value="0" force="true"/>

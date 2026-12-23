@@ -14,12 +14,12 @@ test("navbar search handles empty results", async ({ page }) => {
 test("filtered pagination survives copying and browser history", async ({ page }) => {
   await page.goto("/collections/all?sort=price-desc&per_page=2&page=2");
   const main = page.getByRole("main");
-  await main.getByText("Under $4").click();
+  await main.getByText("Under ৳250").click();
   await expect(main).toContainText("4 products");
-  await main.getByText("$8 and up").click();
+  await main.getByText("৳1,000 and up").click();
   await expect(main).toContainText("5 products");
   expect(new URL(page.url()).searchParams.has("page")).toBe(false);
-  expect(page.url()).toContain("8%2B");
+  expect(page.url()).toContain("1000%2B");
   await main.getByRole("link", { name: "Next" }).click();
   await expect(main).toContainText("Page 2 of 3");
   const copied = page.url();

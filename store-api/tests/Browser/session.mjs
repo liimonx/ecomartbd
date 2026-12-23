@@ -40,7 +40,7 @@ try {
   const pack = { product_id: 1, variant_id: 1, quantity: 2 };
   const guest = await request("cart/items", pack);
   assert.equal(guest.status, 200);
-  assert.equal(guest.data.total, "13.98");
+  assert.equal(guest.data.total, "1398.00");
   await page.reload();
   assert.deepEqual(await request("cart"), guest);
 
@@ -65,17 +65,17 @@ try {
   assert.equal((await request("user")).status, 401);
   assert.equal((await request("cart/items", pack)).status, 200);
   assert.equal((await request("login", { email, password: "wrong" })).status, 401);
-  assert.equal((await request("cart")).data.total, "13.98");
+  assert.equal((await request("cart")).data.total, "1398.00");
   assert.deepEqual(await request("login", { email, password }), { status: 200, data: registered.data });
   const merged = await request("cart");
   assert.equal(merged.data.id, account.data.id);
   assert.equal(merged.data.items.length, 1);
   assert.equal(merged.data.items[0].quantity, 4);
   assert.equal(merged.data.items[0].stock_conflict, true);
-  assert.equal((await request(linePath, { quantity: 3 }, true, "PATCH")).data.total, "20.97");
+  assert.equal((await request(linePath, { quantity: 3 }, true, "PATCH")).data.total, "2097.00");
   assert.equal((await request("cart/items", pack)).status, 409);
   await page.reload();
-  assert.equal((await request("cart")).data.total, "20.97");
+  assert.equal((await request("cart")).data.total, "2097.00");
   const removed = await request(linePath, undefined, true, "DELETE");
   assert.equal(removed.status, 200);
   assert.deepEqual(removed.data.items, []);

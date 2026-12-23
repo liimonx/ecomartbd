@@ -17,6 +17,9 @@ class CatalogSeeder extends Seeder
                 return;
             }
 
+            if ($catalog['currency'] !== config('store.currency')) {
+                throw new \RuntimeException('Catalog currency does not match the store.');
+            }
             $timestamps = ['created_at' => now(), 'updated_at' => now()];
             foreach ($catalog['products'] as $product) {
                 $id = $product['id'];

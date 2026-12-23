@@ -6,18 +6,11 @@ import Link from "next/link";
 import { Block, Breadcrumb, Button, Card, Grid, GridCol } from "@shohojdhara/atomix";
 import { Basket, ShoppingCartSimple, WarningCircle } from "@phosphor-icons/react";
 import { money } from "./PriceBreakdown";
-import type { OrderItem } from "@/lib/types";
 import { useCartStore } from "@/store/cartStore";
 import styles from "./PurchaseLayout.module.css";
 
-export const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
-
-export function lineTotal({ price, quantity }: Pick<OrderItem, "price" | "quantity">) {
-  return usd.format(Math.round(Number(price) * 100) * quantity / 100);
-}
-
 export function useCartReview() {
-  const { items, total, loading, loadError, bootstrap, syncCart, user, session } = useCartStore();
+  const { items, total, currency, loading, loadError, bootstrap, syncCart, user, session } = useCartStore();
 
   useEffect(() => {
     // Bootstrap covers direct visits. Recheck stock on client navigation.
@@ -29,7 +22,7 @@ export function useCartReview() {
   const count = items.reduce((sum, item) => sum + item.quantity, 0);
   const unavailable = items.some(({ variant, quantity, stock_conflict }) => stock_conflict || quantity > variant.stock);
   const ready = !loading && !loadError && count > 0;
-  return { items, total, count, user, session, loading, loadError, reload, unavailable, ready };
+  return { items, total, currency, count, user, session, loading, loadError, reload, unavailable, ready };
 }
 
 type Review = ReturnType<typeof useCartReview>;
@@ -122,7 +115,7 @@ export function OrderSummary({ review, checkout = false, currency, children }: {
             </div>
             {!checkout && <div className="u-flex u-justify-between u-items-center u-border-t u-pt-4" aria-live="polite">
               <strong>Cart total</strong>
-              <strong className="u-text-brand-emphasis u-text-xl">{usd.format(Number(total))}</strong>
+              <strong className="u-text-brand-emphasis u-text-xl">{money(total, review.currency)}</strong>
             </div>}
             {unavailable && <p role="alert" className="u-m-0 u-text-error-emphasis">Reduce quantities or remove unavailable items to check out.</p>}
             {children}

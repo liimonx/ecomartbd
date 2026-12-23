@@ -20,8 +20,8 @@ test("gallery, variant stock and subtotal respond to selection", async ({ page }
   await expect(button("Increase quantity")).toBeDisabled();
   await button("500 g").click();
   await button("Increase quantity").click();
-  await expect(main).toContainText("$23.98");
-  await expect(main).toContainText("Save $4.00");
+  await expect(main).toContainText("৳2,398.00");
+  await expect(main).toContainText("Save ৳400.00");
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: 900 });
     await main.screenshot({ path: info.outputPath(`product-${width}.png`) });

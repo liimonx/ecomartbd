@@ -2,9 +2,9 @@ import { test as base, expect } from "@playwright/test";
 import type { Cart, Collection, Order, Product, Quote, User } from "../src/lib/types";
 
 export const product: Product = {
-  id: 1, name: "Medjool Dates", slug: "medjool-dates",
-  price: "6.99", description: "Dates", images: ["/food/medjool-dates.webp"],
-  variants: [{ id: 1, name: "Pack size", value: "250 g", price: "6.99", stock: 3 }],
+  id: 1, currency: "BDT", name: "Medjool Dates", slug: "medjool-dates",
+  price: "699.00", description: "Dates", images: ["/food/medjool-dates.webp"],
+  variants: [{ id: 1, name: "Pack size", value: "250 g", price: "699.00", stock: 3 }],
 };
 export const collection: Collection = { id: 1, name: "All", slug: "all", is_category: false, thumbnail: null, products: [product] };
 export const catalog = {
@@ -12,14 +12,14 @@ export const catalog = {
 };
 export const user: User = { id: 7, name: "Test Customer", email: "buyer@example.test" };
 export const cart: Cart = {
-  id: 9, total: "6.99",
-  items: [{ price_changed: false, stock_conflict: false, id: 4, product, variant: product.variants[0], quantity: 1, price: "6.99" }],
+  id: 9, currency: "BDT", total: "699.00",
+  items: [{ price_changed: false, stock_conflict: false, id: 4, product, variant: product.variants[0], quantity: 1, price: "699.00" }],
 };
 export const updatedCart: Cart = {
-  ...cart, total: "13.98", items: [{ ...cart.items[0], quantity: 2 }],
+  ...cart, total: "1398.00", items: [{ ...cart.items[0], quantity: 2 }],
 };
 const totals = {
-  currency: "USD", payment_method: "test", subtotal: "6.99", shipping: "0.00",
+  currency: "BDT", payment_method: "test", subtotal: "699.00", shipping: "0.00",
   discount: "0.00", tax: "0.00", total: cart.total,
 } as const;
 export const quote: Quote = { ...totals, quote_id: "b12fe372-2bf3-4f27-814b-10732b86b7bb" };
@@ -47,7 +47,7 @@ export const test = base.extend({
       if (url.origin === "https://api.ecomart.test" && request.method() === "GET") {
         if (url.pathname === "/api/user") return route.fulfill({ status: 401, headers: sessionHeaders, json: {} });
         if (url.pathname === "/api/cart") return route.fulfill({ headers: sessionHeaders, json: {
-          data: { id: 1, items: [], total: "0.00" },
+          data: { id: 1, currency: "BDT", items: [], total: "0.00" },
         } });
       }
       if (url.origin === "http://127.0.0.1:3197" && request.method() === "GET") {

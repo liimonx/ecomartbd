@@ -10,6 +10,7 @@ interface CartStore {
   loadError: string;
   items: CartItem[];
   total: string;
+  currency: string;
   addItem: (product: Product, variant: Variant, quantity?: number) => Promise<void>;
   removeItem: (itemId: number) => Promise<void>;
   updateQuantity: (itemId: number, quantity: number) => Promise<void>;
@@ -20,7 +21,7 @@ interface CartStore {
   clear: () => void;
 }
 
-const empty = { items: [], total: "0.00" };
+const empty = { items: [], total: "0.00", currency: "" };
 const channelName = "ecomart-session";
 
 // A channel never receives its own messages. Reuse the listening instance
@@ -41,8 +42,8 @@ export const useCartStore = create<CartStore>((set, get) => {
   }
 
   function confirm(data: unknown) {
-    const { items, total } = resource(cartSchema).parse(data).data;
-    set({ items, total, loading: false, loadError: "" });
+    const { items, total, currency } = resource(cartSchema).parse(data).data;
+    set({ items, total, currency, loading: false, loadError: "" });
   }
 
   async function syncCart(background = false) {

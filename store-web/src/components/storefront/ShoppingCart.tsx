@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { Button, Card } from "@shohojdhara/atomix";
 import { ArrowLeft, ArrowRight, Minus, Plus, Trash } from "@phosphor-icons/react";
-import { CartNotice, OrderSummary, PurchaseColumns, PurchaseLayout, lineTotal, usd, useCartReview } from "./PurchaseLayout";
+import { CartNotice, OrderSummary, PurchaseColumns, PurchaseLayout, useCartReview } from "./PurchaseLayout";
+import { money } from "./PriceBreakdown";
 import styles from "./PurchaseLayout.module.css";
 import type { CartItem } from "@/lib/types";
 import { useMutation } from "@/lib/useMutation";
@@ -12,7 +13,7 @@ import { useCartStore } from "@/store/cartStore";
 
 function CartLine({ item, pending, run }: { item: CartItem } & Pick<ReturnType<typeof useMutation>, "pending" | "run">) {
   const { id, product, variant, price, quantity } = item;
-  const { updateQuantity, removeItem } = useCartStore();
+  const { updateQuantity, removeItem, currency } = useCartStore();
   const stock = variant?.stock ?? Infinity;
   const name = variant ? `${product.name}, ${variant.value}` : product.name;
 
@@ -27,7 +28,7 @@ function CartLine({ item, pending, run }: { item: CartItem } & Pick<ReturnType<t
             {product.variants.length ? <Link href={`/products/${product.slug}`}>{product.name}</Link> : product.name}
           </h2>
           {variant && <span className="u-text-sm">{variant.name} · {variant.value}</span>}
-          <span className="u-text-sm u-text-secondary-emphasis">{usd.format(Number(price))} each</span>
+          <span className="u-text-sm u-text-secondary-emphasis">{money(price, currency)} each</span>
           {item.price_changed && <strong className="u-text-sm">Price changed. Review the new total.</strong>}
           {(item.stock_conflict || quantity > stock) && (
             <strong className="u-text-error-emphasis u-text-sm">
@@ -46,7 +47,7 @@ function CartLine({ item, pending, run }: { item: CartItem } & Pick<ReturnType<t
             aria-label={`Increase quantity for ${name}`} disabled={pending || item.stock_conflict || quantity >= stock}
             onClick={() => run(() => updateQuantity(id, quantity + 1))} />
         </div>
-        <strong className="u-text-brand-emphasis u-font-bold">{lineTotal(item)}</strong>
+        <strong className="u-text-brand-emphasis u-font-bold">{money(price, currency, quantity)}</strong>
         <Button iconOnly variant="ghost" icon={<Trash size={20} />}
           aria-label={`Remove ${name}`} disabled={pending} onClick={() => run(() => removeItem(id))} />
       </div>

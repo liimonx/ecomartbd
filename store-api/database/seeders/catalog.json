@@ -1,4 +1,5 @@
 {
+  "currency": "BDT",
   "products": [
     {
       "id": 1,
@@ -10,22 +11,22 @@
           "id": 1,
           "name": "Pack size",
           "value": "250 g",
-          "price": "6.99",
+          "price": "699.00",
           "stock": 3
         },
         {
           "id": 2,
           "name": "Pack size",
           "value": "500 g",
-          "price": "11.99",
+          "price": "1199.00",
           "stock": 7,
-          "regularPrice": "13.99"
+          "regularPrice": "1399.00"
         },
         {
           "id": 3,
           "name": "Pack size",
           "value": "1000 g",
-          "price": "22.99",
+          "price": "2299.00",
           "stock": 0
         }
       ],
@@ -51,14 +52,14 @@
           "id": 4,
           "name": "Pack size",
           "value": "250 g",
-          "price": "8.50",
+          "price": "1050.00",
           "stock": 12
         },
         {
           "id": 5,
           "name": "Pack size",
           "value": "500 g",
-          "price": "15.00",
+          "price": "1890.00",
           "stock": 6
         }
       ],
@@ -84,14 +85,14 @@
           "id": 6,
           "name": "Pack size",
           "value": "250 g",
-          "price": "4.50",
+          "price": "260.00",
           "stock": 10
         },
         {
           "id": 7,
           "name": "Pack size",
           "value": "500 g",
-          "price": "8.00",
+          "price": "480.00",
           "stock": 5
         }
       ],
@@ -117,14 +118,14 @@
           "id": 8,
           "name": "Pack size",
           "value": "50 g",
-          "price": "2.99",
+          "price": "125.00",
           "stock": 15
         },
         {
           "id": 9,
           "name": "Pack size",
           "value": "100 g",
-          "price": "5.25",
+          "price": "225.00",
           "stock": 8
         }
       ],
@@ -150,14 +151,14 @@
           "id": 10,
           "name": "Pack size",
           "value": "200 g",
-          "price": "3.25",
+          "price": "150.00",
           "stock": 14
         },
         {
           "id": 11,
           "name": "Pack size",
           "value": "400 g",
-          "price": "5.99",
+          "price": "280.00",
           "stock": 7
         }
       ],
@@ -183,14 +184,14 @@
           "id": 12,
           "name": "Pack size",
           "value": "200 g",
-          "price": "5.75",
+          "price": "450.00",
           "stock": 9
         },
         {
           "id": 13,
           "name": "Pack size",
           "value": "400 g",
-          "price": "10.50",
+          "price": "850.00",
           "stock": 6
         }
       ],
@@ -216,14 +217,14 @@
           "id": 14,
           "name": "Pack size",
           "value": "100 g",
-          "price": "3.99",
+          "price": "240.00",
           "stock": 16
         },
         {
           "id": 15,
           "name": "Pack size",
           "value": "250 g",
-          "price": "8.75",
+          "price": "550.00",
           "stock": 8
         }
       ],
@@ -249,14 +250,14 @@
           "id": 16,
           "name": "Pack size",
           "value": "200 g",
-          "price": "3.50",
+          "price": "180.00",
           "stock": 8
         },
         {
           "id": 17,
           "name": "Pack size",
           "value": "400 g",
-          "price": "6.25",
+          "price": "320.00",
           "stock": 5
         }
       ],
@@ -282,14 +283,14 @@
           "id": 18,
           "name": "Pack size",
           "value": "250 g",
-          "price": "7.50",
+          "price": "750.00",
           "stock": 11
         },
         {
           "id": 19,
           "name": "Pack size",
           "value": "500 g",
-          "price": "13.99",
+          "price": "1399.00",
           "stock": 6
         }
       ],

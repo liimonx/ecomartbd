@@ -7,12 +7,28 @@ use App\Http\Resources\CollectionResource;
 use App\Http\Resources\ProductResource;
 use App\Models\Collection;
 use App\Models\Product;
+use App\Support\Money;
+use App\Support\PriceBands;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 class CatalogController extends Controller
 {
+    public function settings(): JsonResponse
+    {
+        $bands = [];
+        foreach (PriceBands::ranges() as $key => [$min, $max]) {
+            $bands[] = [
+                'key' => $key, 'min' => Money::decimal($min),
+                'max' => $max === null ? null : Money::decimal($max),
+            ];
+        }
+
+        return response()->json(['data' => ['currency' => config('store.currency'), 'price_bands' => $bands]]);
+    }
+
     public function products(CatalogRequest $request): AnonymousResourceCollection
     {
         return ProductResource::collection($this->listing($request));
@@ -75,8 +91,9 @@ class CatalogController extends Controller
         }
 
         $query->where(function (Builder $bands) use ($request) {
+            $ranges = PriceBands::ranges();
             foreach ($request->validated('price_ranges', []) as $band) {
-                [$min, $max] = CatalogRequest::PRICE_BANDS[$band];
+                [$min, $max] = $ranges[$band];
                 $bands->orWhere(function (Builder $range) use ($min, $max) {
                     $range->where('pack.price_minor', '>=', $min);
                     if ($max !== null) {

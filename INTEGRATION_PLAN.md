@@ -1,6 +1,6 @@
 # Ecomart storefront and API integration
 
-**First milestone** — A shopper opens a real product in Next.js, adds a pack as a guest, signs in, reviews a Laravel quote, places one USD test order and sees the same receipt after reload. PostgreSQL records one stock deduction. The browser uses the actual storefront throughout.
+**First milestone** — A shopper opens a real product in Next.js, adds a pack as a guest, signs in, reviews a Laravel quote, places one BDT test order and sees the same receipt after reload. PostgreSQL records one stock deduction. The browser uses the actual storefront throughout.
 
 **Scope** — Keep the existing Next.js routes, Atomix components, Axios client and Zustand store. Laravel owns identity, product visibility, pricing, stock, order acceptance and payment state. Connect the customer journey first. A staff console and production payments are separate release decisions.
 
@@ -11,9 +11,9 @@
 | Catalog | [Laravel routes](store-api/routes/api.php) supply navigation, categories, listings, product details and recommendations. The [sample catalog](store-web/tests/catalog.ts) is test-only. | Search, filters, sorting and pagination use shareable URLs. |
 | Identity | The [shared session boundary](store-web/src/components/account/SessionBoundary.tsx) restores identity, refreshes other tabs and supports login, registration and logout. | Return to the requested checkout after login and review the merged cart. |
 | Cart and contact | The [cart store](store-web/src/store/cartStore.ts) uses Laravel totals and conflict flags. The [contact form](store-web/src/app/%28storefront%29/contact/Contact.tsx) verifies the receipt and shows field errors. | Keep cart review aligned with checkout quotes. |
-| Checkout | [CheckoutForm](store-web/src/components/storefront/CheckoutForm.tsx) posts contact details and holds a retry key in memory. | Display the accepted quote, recover interrupted orders and distinguish pending payment from confirmation. |
-| Orders | [Orders.tsx](store-web/src/components/account/Orders.tsx) already requests history and detail. | Extend the existing views with currency, totals, fulfillment, tracking, payment and refund states. |
-| bKash | The [sandbox adapter](store-api/app/Services/BkashGateway.php) has simulated gateway coverage. | Verify merchant sandbox behavior on HTTPS with BDT prices before exposing payment. |
+| Checkout | [CheckoutForm](store-web/src/components/storefront/CheckoutForm.tsx) accepts a server quote and recovers interrupted attempts through the authenticated receipt lookup. | Keep sandbox payment initiation separate. |
+| Orders | [Orders.tsx](store-web/src/components/account/Orders.tsx) shows saved prices, totals, currency, fulfillment, tracking, payment and refund states. | Add payment resumption in Phase 5. |
+| bKash | The storefront and [sandbox adapter](store-api/app/Services/BkashGateway.php) work together with a simulated provider. | Verify merchant sandbox behavior on HTTPS with BDT prices before exposing payment. |
 
 ## Work sequence
 
@@ -48,22 +48,22 @@
 
 ### 4. Quote, submit and recover orders
 
-- [ ] Require sign-in before entering checkout. Load the confirmed cart, then send `POST /checkout/quote` once per review. Deduplicate concurrent calls because Laravel replaces the active quote on every request. Display subtotal, discount, shipping, tax, currency and total from the response. Disable submission while invalid or changing.
-- [ ] Submit name, email, address and accepted `quote_id` to `POST /orders` with a fresh UUID `Idempotency-Key`. Keep that key and quote ID stable through uncertain outcomes. Handle 201 and replayed 200 identically. Refresh the server cart after success so recovering an older order cannot erase a newer cart.
-- [ ] **Recovery dependency** — Add an authenticated, owner-scoped Laravel lookup for a completed checkout by retry key, sent in a header. Store only the key, quote ID and account ID in tab-scoped storage. On reload, resolve an outstanding attempt before fetching another quote or redirecting an empty cart. Keep contact details out of persistent storage. A missing result can mean the request is still in flight. Offer retry using the original key and matching details, and never silently issue another purchase.
-- [ ] Map 409 by code. Refresh and require review for changed quotes, stock or prices. Resolve an idempotency conflict against the original receipt. Preserve form values on validation failure. A new accepted purchase gets a new key.
-- [ ] Extend `GET /orders?page=N` and `GET /orders/{id}` views with the stored breakdown, payment and fulfillment states, tracking and cancellation or refund progress. Keep original snapshot prices and currency. Restore the requested order after login and handle inaccessible IDs as missing.
+- [x] Require sign-in before entering checkout. Load the confirmed cart, then send `POST /checkout/quote` once per review. Deduplicate concurrent calls because Laravel replaces the active quote on every request. Display subtotal, discount, shipping, tax, currency and total from the response. Disable submission while invalid or changing.
+- [x] Submit name, email, address and accepted `quote_id` to `POST /orders` with a fresh UUID `Idempotency-Key`. Keep that key and quote ID stable through uncertain outcomes. Handle 201 and replayed 200 identically. Refresh the server cart after success so recovering an older order cannot erase a newer cart.
+- [x] **Recovery dependency** — Add an authenticated, owner-scoped Laravel lookup for a completed checkout by retry key, sent in a header. Store only the key, quote ID and account ID in tab-scoped storage. On reload, resolve an outstanding attempt before fetching another quote or redirecting an empty cart. Keep contact details out of persistent storage. A missing result can mean the request is still in flight. Offer retry using the original key and matching details, and never silently issue another purchase.
+- [x] Map 409 by code. Refresh and require review for changed quotes, stock or prices. Resolve an idempotency conflict against the original receipt. Preserve form values on validation failure. A new accepted purchase gets a new key.
+- [x] Extend `GET /orders?page=N` and `GET /orders/{id}` views with the stored breakdown, payment and fulfillment states, tracking and cancellation or refund progress. Keep original snapshot prices and currency. Restore the requested order after login and handle inaccessible IDs as missing.
 
-**Pass** — Drop the first successful response, reload and recover the same receipt. Verify one order, one movement per pack and no second decrement. A stale quote from another tab requires review. A second account cannot read the order or recover its key.
+**Verified locally** — The [live checkout test](store-web/integration/checkout.ts) dropped a successful response after Laravel committed the order. Reload recovered the original receipt. PostgreSQL recorded one order and one movement for each of two packs. Each pack lost one unit. A stale quote from another tab required review. A second customer received 404 for both the receipt and recovery key. Separate purchases at 390 px and 1280 px used the real API without interception.
 
 ### 5. Connect bKash separately
 
-- [ ] Keep the USD test path until the first milestone passes. Agree on actual BDT prices, delivery rules, discount and tax rates. Add public currency and price-band metadata to Laravel for catalog and cart display. Replace hard-coded dollar formatting across cards, product pages, cart, checkout and orders. Changing the currency setting does not convert prices.
-- [ ] For a `pending_payment` order, call `POST /orders/{id}/bkash` and redirect to the returned hosted checkout URL. Handle timeouts by reading the existing order. Offer payment resumption only in an eligible state. Keep credentials and payment verification in Laravel.
-- [ ] On return to `/orders/{id}`, reload the private order. Only verified payment state establishes payment success. Show pending, cancelled, refund due, refunding and refunded states. Provide bounded refresh and manual retry for unresolved outcomes.
-- [ ] Follow the [operations guide](store-api/OPERATIONS.md) on HTTPS staging. Verify duplicate callbacks, cancellation before shipment, one stock restoration and a full sandbox refund. Use staff endpoints to exercise these transitions without requiring an admin UI.
+- [x] Use BDT for the Bangladesh storefront. Laravel provides public band metadata and currency. The local catalog uses illustrative whole-taka prices, ৳250/500/1,000 cutoffs and zero delivery, order discount and tax.
+- [x] Start hosted checkout for eligible pending orders. On an uncertain start, read the saved order. Allow resumption only while payment remains pending.
+- [x] Read the authenticated order on return. Show server-verified payment, cancellation and refund states. Limit automatic refresh to three attempts and provide manual refresh.
+- [x] Exercise duplicate callbacks, pre-shipment cancellation, a single stock restoration and a full refund through the real customer and staff routes with simulated provider responses.
 
-**Pass** — A verified sandbox payment and refund reconcile with the same customer order and inventory records. Production checkout remains disabled pending a separate launch review.
+**Local scope** — The [browser integration](store-web/integration/connection.spec.ts) uses a [local provider simulation](store-api/tests/Browser/bkash.php). Production checkout remains disabled. Merchant sandbox verification on HTTPS, approved commercial pricing and launch review remain separate release tasks in the [operations guide](store-api/OPERATIONS.md).
 
 ## Testing and rollout
 

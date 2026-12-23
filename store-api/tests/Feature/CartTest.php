@@ -26,15 +26,15 @@ class CartTest extends TestCase
         $cart = $this->getJson('/api/cart')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
             ->assertJsonPath('data.items', [])->assertJsonPath('data.total', '0.00')->json('data.id');
         $this->postJson('/api/cart/items', [...self::PACK, 'price' => '0.01', 'user_id' => 19])
-            ->assertOk()->assertJsonPath('data.id', $cart)->assertJsonPath('data.total', '6.99')
+            ->assertOk()->assertJsonPath('data.id', $cart)->assertJsonPath('data.total', '699.00')
             ->assertJsonPath('data.items.0.product.slug', 'medjool-dates')
             ->assertJsonPath('data.items.0.variant.value', '250 g')
             ->assertJsonMissingPath('data.guest_key');
         $this->postJson('/api/cart/items', self::PACK)->assertOk()->assertJsonCount(1, 'data.items')
-            ->assertJsonPath('data.items.0.quantity', 2)->assertJsonPath('data.total', '13.98');
+            ->assertJsonPath('data.items.0.quantity', 2)->assertJsonPath('data.total', '1398.00');
         $this->postJson('/api/cart/items', [...self::PACK, 'variant_id' => 2])->assertOk()
-            ->assertJsonCount(2, 'data.items')->assertJsonPath('data.items.1.price', '11.99')
-            ->assertJsonPath('data.items.1.variant.regularPrice', '13.99')->assertJsonPath('data.total', '25.97');
+            ->assertJsonCount(2, 'data.items')->assertJsonPath('data.items.1.price', '1199.00')
+            ->assertJsonPath('data.items.1.variant.regularPrice', '1399.00')->assertJsonPath('data.total', '2597.00');
         $this->assertDatabaseHas('variants', ['id' => 1, 'stock' => 3]);
     }
 
@@ -61,7 +61,7 @@ class CartTest extends TestCase
         $this->patchJson("/api/cart/items/$id", ['quantity' => 4])->assertConflict();
         $this->patchJson("/api/cart/items/$id", ['quantity' => 0])->assertUnprocessable();
         $this->getJson('/api/cart')->assertJsonPath('data.items.0.quantity', 3);
-        $this->patchJson("/api/cart/items/$id", ['quantity' => 2])->assertOk()->assertJsonPath('data.total', '13.98');
+        $this->patchJson("/api/cart/items/$id", ['quantity' => 2])->assertOk()->assertJsonPath('data.total', '1398.00');
         $this->deleteJson("/api/cart/items/$id")->assertOk()->assertJsonPath('data.items', [])
             ->assertJsonPath('data.total', '0.00');
         $this->deleteJson("/api/cart/items/$id")->assertNotFound();
@@ -72,7 +72,7 @@ class CartTest extends TestCase
         $id = $this->postJson('/api/cart/items', self::PACK)->assertOk()->json('data.items.0.id');
         DB::table('variants')->where('id', 1)->update(['price_minor' => 701]);
         $this->getJson('/api/cart')->assertJsonPath('data.items.0.price_changed', true)->assertJsonPath('data.total', '7.01');
-        $this->assertDatabaseHas('cart_items', ['id' => $id, 'quoted_price_minor' => 699]);
+        $this->assertDatabaseHas('cart_items', ['id' => $id, 'quoted_price_minor' => 69900]);
         $this->patchJson("/api/cart/items/$id", ['quantity' => 2])->assertOk()
             ->assertJsonPath('data.items.0.price_changed', false)->assertJsonPath('data.total', '14.02');
         DB::table('products')->where('id', 1)->update(['published' => false, 'name' => 'Draft']);
@@ -92,7 +92,7 @@ class CartTest extends TestCase
             ->assertJsonPath('data.items', []);
         $this->patchJson("/api/cart/items/$id", ['quantity' => 2])->assertNotFound();
         $this->deleteJson("/api/cart/items/$id")->assertNotFound();
-        $this->actingAs($owner)->getJson('/api/cart')->assertJsonPath('data.total', '6.99');
+        $this->actingAs($owner)->getJson('/api/cart')->assertJsonPath('data.total', '699.00');
     }
 
     public function test_sign_in_merges_matching_packs_once_and_allows_gradual_reductions(): void
@@ -104,14 +104,14 @@ class CartTest extends TestCase
         $this->postJson('/api/cart/items', [...self::PACK, 'quantity' => 2])->assertOk();
         $this->postJson('/api/cart/items', [...self::PACK, 'variant_id' => 2])->assertOk();
         $this->postJson('/api/login', ['email' => $user->email, 'password' => 'wrong'])->assertUnauthorized();
-        $this->getJson('/api/cart')->assertJsonPath('data.total', '25.97');
+        $this->getJson('/api/cart')->assertJsonPath('data.total', '2597.00');
         $credentials = ['email' => $user->email, 'password' => 'password'];
         $this->postJson('/api/login', $credentials)->assertOk();
         $this->postJson('/api/login', $credentials)->assertOk();
         $this->assertDatabaseCount('carts', 1);
         $id = $this->getJson('/api/cart')->assertJsonCount(2, 'data.items')
             ->assertJsonPath('data.items.0.quantity', 5)->assertJsonPath('data.items.0.stock_conflict', true)
-            ->assertJsonPath('data.total', '46.94')->json('data.items.0.id');
+            ->assertJsonPath('data.total', '4694.00')->json('data.items.0.id');
         $this->patchJson("/api/cart/items/$id", ['quantity' => 4])->assertOk()->assertJsonPath('data.items.0.stock_conflict', true);
         $this->patchJson("/api/cart/items/$id", ['quantity' => 3])->assertOk()->assertJsonPath('data.items.0.stock_conflict', false);
     }

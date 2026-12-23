@@ -24,6 +24,7 @@ Route::post('/contact', ContactController::class)
     ->middleware(['throttle:5,1,contact', RequireFrontendSession::class]);
 
 Route::controller(CatalogController::class)->group(function () {
+    Route::get('/catalog/settings', 'settings');
     Route::get('/products', 'products');
     Route::get('/products/{slug}', 'product');
     Route::get('/products/{slug}/related', 'related');

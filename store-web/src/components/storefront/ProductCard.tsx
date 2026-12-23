@@ -1,6 +1,7 @@
 "use client";
 
 import { placeholder, replaceMissingImage } from "./catalogImages";
+import { money } from "./PriceBreakdown";
 import Link from "next/link";
 import { Card, Button, Badge } from "@shohojdhara/atomix";
 import type { Product } from "@/lib/types";
@@ -20,7 +21,7 @@ export default function ProductCard({ product }: { product: Product }) {
             {product.name}
           </Link>
         }
-        text={`${product.price} · ${product.variants[0].value}`}
+        text={`${money(product.price, product.currency)} · ${product.variants[0].value}`}
         hoverable
         hoverElevation="md"
         header={

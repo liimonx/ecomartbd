@@ -1,4 +1,5 @@
 "use client";
+import { money } from "./PriceBreakdown";
 import { useCartStore } from "@/store/cartStore";
 
 interface Props {
@@ -7,10 +8,9 @@ interface Props {
 }
 
 export default function CartDrawer({ open, onClose }: Props) {
-  const { items, removeItem, updateQuantity } = useCartStore();
-  const total = items.reduce((sum, i) => sum + parseFloat(i.price) * i.quantity, 0);
+  const { items, total, currency, removeItem, updateQuantity } = useCartStore();
 
-  if (!open) return null;
+  if (!open || !currency) return null;
 
   return (
     <div style={{ position: "fixed", inset: 0, display: "flex", justifyContent: "flex-end", zIndex: 50 }}>
@@ -33,7 +33,7 @@ export default function CartDrawer({ open, onClose }: Props) {
                 </div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <p>${(parseFloat(item.price) * item.quantity).toFixed(2)}</p>
+                <p>{money(item.price, currency, item.quantity)}</p>
                 <button onClick={() => removeItem(item.id)} style={{ fontSize: "0.75rem", color: "red" }}>Remove</button>
               </div>
             </li>
@@ -42,7 +42,7 @@ export default function CartDrawer({ open, onClose }: Props) {
         <div style={{ padding: "1rem", borderTop: "1px solid #eee" }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "0.75rem" }}>
             <strong>Total</strong>
-            <strong>${total.toFixed(2)}</strong>
+            <strong>{money(total, currency)}</strong>
           </div>
           <a href="/checkout" style={{ display: "block", textAlign: "center", background: "#111", color: "#fff", padding: "0.5rem", borderRadius: 4 }}>
             Checkout

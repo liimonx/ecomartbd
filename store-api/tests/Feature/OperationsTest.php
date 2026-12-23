@@ -76,8 +76,8 @@ class OperationsTest extends TestCase
         config(['store.shipping_minor' => 100, 'store.discount_bps' => 1000, 'store.tax_bps' => 500]);
         $this->postJson('/api/orders', self::CONTACT)->assertConflict()->assertJsonPath('code', 'quote_changed');
         $quote = $this->postJson('/api/checkout/quote')->assertOk()
-            ->assertJsonPath('data.subtotal', '13.98')->assertJsonPath('data.discount', '1.40')
-            ->assertJsonPath('data.tax', '0.63')->assertJsonPath('data.total', '14.21')->json('data.quote_id');
+            ->assertJsonPath('data.subtotal', '1398.00')->assertJsonPath('data.discount', '139.80')
+            ->assertJsonPath('data.tax', '62.91')->assertJsonPath('data.total', '1322.11')->json('data.quote_id');
         config(['store.shipping_minor' => 200]);
         $this->postJson('/api/orders', [...self::CONTACT, 'quote_id' => $quote])->assertConflict();
         $quote = $this->postJson('/api/checkout/quote')->json('data.quote_id');
@@ -85,7 +85,7 @@ class OperationsTest extends TestCase
         $this->postJson('/api/orders', [...self::CONTACT, 'quote_id' => $quote])->assertConflict();
         $quote = $this->postJson('/api/checkout/quote')->json('data.quote_id');
         $body = [...self::CONTACT, 'quote_id' => $quote, 'total' => '0.01'];
-        $this->postJson('/api/orders', $body)->assertCreated()->assertJsonPath('data.total', '21.81');
+        $this->postJson('/api/orders', $body)->assertCreated()->assertJsonPath('data.total', '1983.67');
         $this->postJson('/api/orders', $body)->assertOk()->assertJsonPath('data.shipping', '2.00');
     }
 

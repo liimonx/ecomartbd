@@ -31,7 +31,7 @@ test("order history links to the matching itemized order and paginates", async (
   await main.getByRole("link", { name: "View details for order 123" }).click();
   await expect(page).toHaveURL("/orders/123");
   await expect(main.getByText("Medjool Dates")).toBeVisible();
-  await expect(main.getByText("250 g · 1 × $6.99")).toBeVisible();
+  await expect(main.getByText("250 g · 1 × ৳699.00")).toBeVisible();
   await expect(main.getByText("Confirmed")).toBeVisible();
   await main.getByText("All orders").click();
   await expect(page).toHaveURL("/orders");

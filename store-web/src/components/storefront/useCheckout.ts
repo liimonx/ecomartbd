@@ -3,7 +3,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiErrorDetails, apiErrorMessage } from "@/lib/api";
 import { forget, outstanding, place, recover, requestQuote, type Attempt } from "@/lib/checkout";
-import type { Quote } from "@/lib/types";
+import { canPay, checkoutUrl } from "@/lib/bkash";
+import type { Order, Quote } from "@/lib/types";
 import { useCartStore } from "@/store/cartStore";
 import type { useCartReview } from "./PurchaseLayout";
 
@@ -15,7 +16,7 @@ type Stage =
 
 export function useCheckout(review: Review, account: number) {
   const router = useRouter();
-  const { session, items, loading, ready, unavailable, total } = review;
+  const { session, items, loading, ready, unavailable, total, currency } = review;
   const syncCart = useCartStore(state => state.syncCart);
   const [stage, setStage] = useState<Stage>({ kind: "checking" });
   const [error, setError] = useState("");
@@ -23,26 +24,41 @@ export function useCheckout(review: Review, account: number) {
   const [revision, setRevision] = useState(0);
   const busy = useRef(false);
   const finished = useRef(false);
+  const mounted = useRef(false);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
-  const openReceipt = useCallback(async (attempt: Attempt, id: number) => {
-    if (session.aborted) return;
+  const openReceipt = useCallback(async (attempt: Attempt, order: Order, startPayment = false) => {
+    if (session.aborted || !mounted.current) return;
     finished.current = true;
     setStage({ kind: "complete" });
     await syncCart();
-    if (session.aborted) return;
+    if (session.aborted || !mounted.current) return;
     forget(attempt);
-    router.replace("/orders/" + id);
+    // Returning from bKash or restoring a receipt must never start another payment.
+    if (startPayment && canPay(order)) {
+      const url = await checkoutUrl(order, session).catch(() => null);
+      if (session.aborted || !mounted.current) return;
+      if (url) {
+        window.location.replace(url);
+        return;
+      }
+    }
+    // A timed-out start may still have reached the gateway. Read the private order.
+    router.replace("/orders/" + order.id);
   }, [router, session, syncCart]);
 
   useEffect(() => {
-    if (loading || useCartStore.getState().loading || finished.current) return;
+    if (loading || finished.current) return;
     let active = true;
     async function prepare() {
       const attempt = outstanding(account);
       if (attempt) {
         const receipt = await recover(attempt, session);
         if (!active || session.aborted) return;
-        if (receipt) return openReceipt(attempt, receipt.id);
+        if (receipt) return openReceipt(attempt, receipt);
         setStage({ kind: "retry", attempt });
         return;
       }
@@ -52,7 +68,7 @@ export function useCheckout(review: Review, account: number) {
       }
       const quote = await requestQuote(session);
       if (!active || session.aborted) return;
-      if (quote.subtotal !== total) {
+      if (quote.currency !== currency || quote.subtotal !== total) {
         setError("Your cart changed. Refresh it and review the new total.");
         setStage({ kind: "failed" });
         return;
@@ -69,7 +85,7 @@ export function useCheckout(review: Review, account: number) {
       setStage({ kind: status === 401 ? "login" : "failed" });
     });
     return () => { active = false; };
-  }, [account, items, loading, ready, unavailable, total, session, revision, openReceipt]);
+  }, [account, items, loading, ready, unavailable, total, currency, session, revision, openReceipt]);
 
   function checkAgain() {
     setError("");
@@ -88,7 +104,7 @@ export function useCheckout(review: Review, account: number) {
     };
     try {
       const receipt = await place(attempt, form, session);
-      await openReceipt(attempt, receipt.id);
+      await openReceipt(attempt, receipt, true);
     } catch (cause) {
       if (session.aborted) return;
       const status = axios.isAxiosError(cause) ? cause.response?.status : undefined;

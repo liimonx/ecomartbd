@@ -53,7 +53,7 @@ test("cart recovers from errors, updates totals and removes the last item", asyn
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Availability changed");
   await expect(page.getByLabel("Cart, 1 item")).toBeVisible();
   await increase.click();
-  await expect(page.getByText("$13.98", { exact: true })).toHaveCount(2);
+  await expect(page.getByText("৳1,398.00", { exact: true })).toHaveCount(2);
   await expect(page.getByLabel("Cart, 2 items")).toBeVisible();
   await page.getByRole("link", { name: "Proceed to checkout" }).click();
   await expect(page).toHaveURL(/\/checkout$/);

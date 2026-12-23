@@ -1,10 +1,16 @@
+import { randomUUID } from "node:crypto";
 import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { orderSchema, paginated, productSchema, resource } from "../src/lib/types";
 
-export async function verifyCheckout(page: Page, request: APIRequestContext, origin: string) {
+async function available(request: APIRequestContext, origin: string) {
   const catalog = await request.get(origin + "/api/products?per_page=48");
-  const packs = paginated(productSchema.array()).parse(await catalog.json()).data
-    .filter(item => item.id !== 1 && item.variants[0].stock > 0).slice(0, 2);
+  return paginated(productSchema.array()).parse(await catalog.json()).data
+    .filter(item => item.id !== 1 && item.variants[0].stock > 0)
+    .sort((a, b) => b.variants[0].stock - a.variants[0].stock);
+}
+
+export async function verifyCheckout(page: Page, request: APIRequestContext, origin: string) {
+  const packs = (await available(request, origin)).slice(0, 2);
   expect(packs).toHaveLength(2);
   const main = page.getByRole("main");
   for (const [index, item] of packs.entries()) {
@@ -19,8 +25,8 @@ export async function verifyCheckout(page: Page, request: APIRequestContext, ori
   });
   await page.goto("/checkout");
   const submit = main.getByRole("button", { name: "Place Order" });
-  await expect(submit).toBeEnabled();
-  await expect(main.getByText("Total (USD)")).toBeVisible();
+  await expect(main.getByText("Total (BDT)")).toBeVisible();
+  await expect(submit).toBeDisabled();
   await main.locator("#name").fill("Order Test");
   await main.locator("#email").fill("receipt@example.test");
   await main.locator("#address").fill("1 Test Road");
@@ -28,7 +34,7 @@ export async function verifyCheckout(page: Page, request: APIRequestContext, ori
 
   const other = await page.context().newPage();
   await other.goto("/checkout");
-  await expect(other.getByRole("button", { name: "Place Order" })).toBeEnabled();
+  await expect(other.getByText("Total (BDT)")).toBeVisible();
   await other.close();
   const rejected = page.waitForResponse(r => r.request().method() === "POST" && r.url() === origin + "/api/orders");
   await submit.click();
@@ -56,7 +62,7 @@ export async function verifyCheckout(page: Page, request: APIRequestContext, ori
   await expect(main.getByRole("button", { name: "Retry original order" })).toBeVisible();
   await page.reload();
   await expect(page).toHaveURL("/orders/" + id);
-  await expect(main.getByText("Total (USD)")).toBeVisible();
+  await expect(main.getByText("Total (BDT)")).toBeVisible();
   await expect(page.getByLabel("Cart, 0 items")).toBeVisible();
   expect(quotes).toHaveLength(2);
   for (const item of packs) {
@@ -66,4 +72,40 @@ export async function verifyCheckout(page: Page, request: APIRequestContext, ori
   }
 
   return { id, key };
+}
+
+// A separate browser without request interception exercises the normal path.
+export async function verifyPurchase(page: Page, request: APIRequestContext, origin: string, width: number) {
+  await page.setViewportSize({ width, height: 850 });
+  const [product] = await available(request, origin);
+  const main = page.getByRole("main");
+  await page.goto("/products/" + product.slug);
+  await main.getByRole("button", { name: "Buy Now" }).click();
+  await expect(page).toHaveURL("/checkout");
+  if (width === 390) {
+    await main.getByRole("link", { name: "Login" }).click();
+    await main.getByRole("link", { name: "Register" }).click();
+    const password = randomUUID();
+    await main.locator("#name").fill("Mobile Test");
+    await main.locator("#email").fill(randomUUID() + "@example.test");
+    await main.locator("#password").fill(password);
+    await main.locator("#password_confirmation").fill(password);
+    await main.getByRole("button", { name: "Register", exact: true }).click();
+    await expect(page).toHaveURL("/checkout");
+  }
+  await main.locator("#name").fill("Checkout Test");
+  await main.locator("#email").fill("checkout@example.test");
+  await main.locator("#address").fill("2 Test Road");
+  await expect(main.getByText("Total (BDT)")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  const response = page.waitForResponse(r => r.request().method() === "POST" && r.url() === origin + "/api/orders");
+  await main.getByRole("button", { name: "Place Order" }).press("Enter");
+  const placed = await response;
+  expect(placed.status()).toBe(201);
+  const receipt = resource(orderSchema).parse(await placed.json()).data;
+  await expect(page).toHaveURL("/orders/" + receipt.id);
+  await page.reload();
+  await expect(main.getByText(product.name)).toBeVisible();
+  await expect(main.getByText("Total (BDT)")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
 }

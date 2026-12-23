@@ -11,6 +11,6 @@ test("collections wrap all products with up to four columns beside the filters",
     expect(new Set(tops).size).toBe(Math.ceil(9 / columns));
     expect(await page.evaluate(() => document.documentElement.scrollWidth), String(width)).toBe(width);
   }
-  await page.getByText("Under $4").click();
+  await page.getByText("Under ৳250").click();
   await expect(images).toHaveCount(4);
 });

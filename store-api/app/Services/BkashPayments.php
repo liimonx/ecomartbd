@@ -20,7 +20,7 @@ class BkashPayments
         $payment = DB::transaction(function () use ($order) {
             $locked = Order::lockForUpdate()->findOrFail($order->id);
             abort_unless($locked->payment_method === 'bkash' && $locked->currency === 'BDT'
-                && $locked->payment_status === 'pending', 409, 'Payment is not available.');
+                && $locked->status === 'pending_payment' && $locked->payment_status === 'pending', 409, 'Payment is not available.');
             $payment = BkashPayment::firstOrCreate(['order_id' => $locked->id], ['reference' => (string) Str::uuid()]);
             if (! $payment->checkout_url) {
                 $locked->payment_status = 'creating';

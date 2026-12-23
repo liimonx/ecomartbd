@@ -85,14 +85,14 @@ class OrderTest extends TestCase
         $receipt = $this->postJson('/api/orders', [
             ...self::CONTACT, 'total' => '0.01', 'items' => [], 'user_id' => 999, 'status' => 'paid',
         ])->assertCreated()->assertHeader('Cache-Control', 'no-store, private')
-            ->assertJsonPath('data.status', 'confirmed')->assertJsonPath('data.currency', 'USD')
-            ->assertJsonPath('data.total', '25.97')->assertJsonPath('data.items.0.price', '6.99')
-            ->assertJsonPath('data.items.1.variant.regularPrice', '13.99')
+            ->assertJsonPath('data.status', 'confirmed')->assertJsonPath('data.currency', 'BDT')
+            ->assertJsonPath('data.total', '2597.00')->assertJsonPath('data.items.0.price', '699.00')
+            ->assertJsonPath('data.items.1.variant.regularPrice', '1399.00')
             ->assertJsonPath('data.items.0.product.images.0', '/food/medjool-dates.webp')
             ->assertJsonPath('data.items.1.product.variants.0.stock', 3)
             ->assertJsonMissingPath('data.address')->json('data');
 
-        $this->assertDatabaseHas('orders', [...self::CONTACT, 'user_id' => $buyer->id, 'total_minor' => 2597]);
+        $this->assertDatabaseHas('orders', [...self::CONTACT, 'user_id' => $buyer->id, 'total_minor' => 259700]);
         $this->assertDatabaseHas('variants', ['id' => 1, 'stock' => 1]);
         $this->assertDatabaseHas('variants', ['id' => 2, 'stock' => 6]);
         $this->assertDatabaseCount('inventory_movements', 2);
@@ -118,7 +118,7 @@ class OrderTest extends TestCase
         $this->assertDatabaseCount('orders', 1);
         $this->assertDatabaseCount('checkout_requests', 1);
         $this->assertDatabaseCount('inventory_movements', 1);
-        $this->getJson('/api/cart')->assertJsonPath('data.total', '6.99');
+        $this->getJson('/api/cart')->assertJsonPath('data.total', '699.00');
     }
 
     public function test_stock_publication_and_price_conflicts_leave_the_cart_and_key_reusable(): void
@@ -148,7 +148,7 @@ class OrderTest extends TestCase
         $this->assertDatabaseCount('order_items', 0);
         $this->assertDatabaseCount('checkout_requests', 0);
         $this->assertDatabaseHas('variants', ['id' => 1, 'stock' => 3]);
-        $this->getJson('/api/cart')->assertJsonPath('data.total', '13.98');
+        $this->getJson('/api/cart')->assertJsonPath('data.total', '1398.00');
         DB::statement('ALTER TABLE inventory_movements DROP CONSTRAINT fail_test');
         $this->postJson('/api/orders', self::CONTACT)->assertCreated();
     }

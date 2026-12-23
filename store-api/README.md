@@ -40,19 +40,24 @@ All catalog routes accept anonymous GET requests. Products with no pack at posit
 | `/api/products` | Paginated products |
 | `/api/products/{slug}` | One product with ordered image paths and variants |
 | `/api/products/{slug}/related` | Paginated recommendations in curated order |
+| `/api/catalog/settings` | Public `currency` and `price_bands` with `key`, inclusive decimal `min` and nullable exclusive `max` |
 | `/api/collections` | Paginated navigation summaries with id, name, slug, `is_category` and nullable `thumbnail` |
 | `/api/collections/{slug}` | Collection with paginated `data.products` and top-level `meta` |
+
+Products, carts and new orders use BDT. Prices are stored in poisha and sent as decimal strings. The sample pack prices are illustrative. The default band cutoffs in `STORE_BDT_PRICE_BREAKS` are 250, 500 and 1000 taka. Empty cutoffs hide the price filter.
+
+For an existing unchanged local sample catalog, run `php artisan db:seed --class=BdtDemoPriceSeeder` once. It matches the original IDs, SKUs, prices and regular prices, skips custom prices and preserves stock and historical orders. Review any customized prices manually before checkout. Existing carts show price changes.
 
 Lists accept `page` (default 1) and `per_page` (default 12, maximum 48). Product listings, including collection contents and recommendations, support these additional filters.
 
 - `q` for a case-insensitive substring of the name or description.
 - `sort` with `default`, `price-asc`, `price-desc` or `name-asc`. Product ID breaks ties.
-- Repeated `price_ranges[]` with `0-4`, `4-6`, `6-8` or `8+`. Encode the plus as `%2B`. Any selected range matches. The lower limit is inclusive and the upper limit exclusive.
+- Repeated `price_ranges[]` with `0-250`, `250-500`, `500-1000` or `1000+`. Encode the plus as `%2B`. Any selected range matches. The lower limit is inclusive and the upper limit exclusive.
 
-The first pack determines the listing price, including for filtering. The `all` and `sale` slugs are dynamic. A discount on any pack qualifies for Sale. Prices use integer cents internally and decimal strings in JSON. The sample currency is USD.
+The first pack determines the listing price, including for filtering. The `all` and `sale` slugs are dynamic. A discount on any pack qualifies for Sale.
 
 ```sh
-curl -g 'http://localhost:8000/api/collections/all?price_ranges[]=0-4&price_ranges[]=8%2B&sort=price-desc&per_page=2&page=2'
+curl -g 'http://localhost:8000/api/collections/all?price_ranges[]=0-250&price_ranges[]=1000%2B&sort=price-desc&per_page=2&page=2'
 ```
 
 The sample returns Golden Raisins and Spicy Chanachur, with five matches overall.
@@ -74,7 +79,7 @@ For deployment, configure HTTPS, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`
 
 ## Session carts
 
-Use the same credentials and CSRF handshake as login. Laravel resolves the owner from the first-party session. Each successful request returns HTTP 200 with the complete cart under `data`. An empty response looks like `{"data":{"id":9,"items":[],"total":"0.00"}}`.
+Use the same credentials and CSRF handshake as login. Laravel resolves the owner from the first-party session. Each successful request returns HTTP 200 with the complete cart under `data`. An empty response looks like `{"data":{"id":9,"currency":"BDT","items":[],"total":"0.00"}}`.
 
 | Request | Body or behavior |
 | --- | --- |
@@ -91,27 +96,28 @@ Successful registration and login consume the guest cart once. Duplicate packs c
 
 ## Checkout and customer orders
 
-Default checkout creates **test orders** without collecting money. The sample USD catalog has zero shipping, discounts and tax by default. See [operations and bKash](OPERATIONS.md) for quote acceptance, access control, payment states, refunds and sandbox setup. New checkout is disabled in production.
+Default checkout creates **test orders** without collecting money. The sample BDT catalog has zero shipping, discounts and tax by default. See [operations and bKash](OPERATIONS.md) for quote acceptance, access control, payment states, refunds and sandbox setup. New checkout is disabled in production.
 
-For a priced checkout, send `POST /api/checkout/quote` with an empty JSON object. Display the response and include its `quote_id` in the order body after acceptance. Once requested, only the latest matching quote can be accepted. Merchandise-only test orders also support the existing form below when no quote was issued.
+For a priced checkout, send `POST /api/checkout/quote` with an empty JSON object. Display the response and include its `quote_id` in the order body after acceptance. Once requested, only the latest matching quote can be accepted. Legacy merchandise-only test clients can omit the ID if no quote was issued. The storefront always requests a quote.
 
-Run `php artisan migrate` on an existing development installation. All three endpoints require a signed-in session. Use the same CSRF handshake as other writes.
+Run `php artisan migrate` on an existing development installation. All order endpoints require a signed-in session. Use the same CSRF handshake as other writes.
 
 | Request | Result |
 | --- | --- |
 | POST /api/orders | 201 for a new order, 200 for a successful replay |
 | GET /api/orders?page=1&per_page=12 | Customer's orders newest first, with pagination metadata. Maximum 48 per page. |
+| GET /api/orders/recovery | Send the UUID in the Idempotency-Key header. Returns the signed-in customer’s receipt, 404 if no completed order is visible or 422 for an invalid header. |
 | GET /api/orders/{id} | Customer's receipt, or 404 for missing or inaccessible orders |
 
 Send a fresh UUID in the `Idempotency-Key` header for each new purchase. The request body matches the [checkout form](../store-web/src/components/storefront/CheckoutForm.tsx).
 
 ```json
-{"name":"Test Customer","email":"buyer@example.test","address":"1 Example Road"}
+{"name":"Test Customer","email":"buyer@example.test","address":"1 Example Road","quote_id":"b12fe372-2bf3-4f27-814b-10732b86b7bb"}
 ```
 
 The server reads the signed-in customer's cart, locks the selected packs in ID order and validates stock, publication and quoted prices. A single transaction records the order, immutable item snapshots and inventory movements, decrements stock and clears the cart. Responses include `data.id`, `status`, `currency`, `total`, `created_at` and `items`. The saved contact and shipping details stay out of the JSON response. Item prices, images and availability reflect the purchase snapshot.
 
-If the response is lost, retry with the same key, quote ID and contact details. The server recovers the receipt before inspecting the current cart, so it leaves newly added items untouched. Completed keys are scoped to one account and currently retained with the order. A new purchase needs a new key even with identical contact details. The storefront still needs to persist the pending key across reloads.
+If the response is lost, check recovery first. A 404 can mean the original request is still in flight. Use the same key, quote ID and contact details for any retry. The server recovers the receipt before inspecting the current cart, so it leaves newly added items untouched. Completed keys are scoped to one account and currently retained with the order. A new purchase needs a new key even with identical contact details. The storefront retains pending keys in tab-scoped session storage until resolution.
 
 Invalid contact fields or a missing or malformed UUID return 422. Conflicts return 409 with a machine-readable `code`. Failed transactions leave the cart intact and release any new key claim.
 

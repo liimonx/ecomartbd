@@ -7,12 +7,13 @@ import { catalogQuery, type Filters } from "@/lib/catalogFilters";
 import { Block, Card, SectionIntro, Grid, GridCol } from "@shohojdhara/atomix";
 import ProductCard from "./ProductCard";
 import CollectionFilter from "./CollectionFilter";
-import type { Collection, Pagination } from "@/lib/types";
+import type { CatalogSettings, Collection, Pagination } from "@/lib/types";
 
-export default function CollectionProducts({ collection, meta, filters }: {
+export default function CollectionProducts({ collection, meta, filters, settings }: {
   collection: Collection;
   meta: Pagination;
   filters: Filters;
+  settings: CatalogSettings;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -43,6 +44,7 @@ export default function CollectionProducts({ collection, meta, filters }: {
           <Card className="u-overflow-visible">
             <fieldset disabled={pending} className="u-border-0 u-p-0 u-m-0">
               <CollectionFilter
+                settings={settings}
                 sort={sort}
                 priceRanges={priceRanges}
                 onSortChange={sort => update({ sort })}

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { catalogQuery, type Filters } from "./catalogFilters";
 import { z } from "zod";
-import { collectionSchema, collectionSummarySchema, paginated, productSchema, resource } from "@/lib/types";
+import { collectionSchema, collectionSummarySchema, paginated, productSchema, resource, settingsSchema } from "@/lib/types";
 
 type Page = Pick<Filters, "page" | "per_page">;
 
@@ -43,6 +43,7 @@ function slugPath(slug: string) {
 }
 
 export const catalogApi = {
+  settings: () => read("/catalog/settings", resource(settingsSchema)),
   products: (filters?: Filters) => read("/products", paginated(z.array(productSchema)), filters),
   product: (slug: string) => read(`/products/${slugPath(slug)}`, resource(productSchema)),
   related: async (slug: string, page?: Page) =>

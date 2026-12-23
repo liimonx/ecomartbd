@@ -1,5 +1,4 @@
 const sorts = ["default", "price-asc", "price-desc", "name-asc"] as const;
-const ranges = ["0-4", "4-6", "6-8", "8+"];
 
 export type Filters = {
   page?: number;
@@ -15,7 +14,7 @@ function positive(value: unknown, max: number) {
   if (n > 0 && n <= max) return n;
 }
 
-export function parseFilters(params: Record<string, string | string[] | undefined>): Filters {
+export function parseFilters(params: Record<string, string | string[] | undefined>, ranges: string[]): Filters {
   const bands = [params["price_ranges[]"]].flat();
   return {
     page: positive(params.page, 1000000),

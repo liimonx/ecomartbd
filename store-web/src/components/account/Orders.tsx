@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import axios from "axios";
 import { ArrowLeft, ArrowRight, ChatCircleText, Package, Receipt, WarningCircle } from "@phosphor-icons/react";
 import { Badge, Block, Breadcrumb, Button, Card, Grid, GridCol } from "@shohojdhara/atomix";
 import { useCartStore } from "@/store/cartStore";
+import { canPay, checkoutUrl, unresolved } from "@/lib/bkash";
 import { api } from "@/lib/api";
 import { orderSchema, paginated, resource, type Order } from "@/lib/types";
 import PriceBreakdown, { money } from "@/components/storefront/PriceBreakdown";
@@ -29,6 +30,8 @@ function useOrders(page: number, orderId?: number) {
     if (!user) return;
     const controller = new AbortController();
     const signal = AbortSignal.any([session, controller.signal]);
+    const delays = [3000, 6000, 12000];
+    let timer: ReturnType<typeof setTimeout> | undefined;
     async function load() {
       const path = orderId ? `/orders/${orderId}` : `/orders?page=${page}`;
       const { data } = await api.get(path, { signal });
@@ -36,16 +39,25 @@ function useOrders(page: number, orderId?: number) {
       const orders = history?.data ?? [resource(orderSchema).parse(data).data];
       const lastPage = history?.meta.last_page ?? 1;
       if (orderId && orders[0].id !== orderId) throw new Error("Mismatched order");
-      if (!signal.aborted) setResult({ state: "ready", orders, lastPage });
+      if (signal.aborted) return;
+      setResult({ state: "ready", orders, lastPage });
+      if (orderId && unresolved(orders[0])) {
+        const delay = delays.shift();
+        if (delay) timer = setTimeout(() => load().catch(failed), delay);
+      }
     }
-    load().catch((error) => {
+    function failed(error: unknown) {
       if (signal.aborted) return;
       const status = axios.isAxiosError(error) ? error.response?.status : undefined;
       if (status === 401 || status === 419) setResult({ state: "login" });
       else if (orderId && (status === 403 || status === 404)) setResult({ state: "missing" });
       else setResult({ state: "error" });
-    });
-    return () => controller.abort();
+    }
+    load().catch(failed);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, [page, orderId, attempt, session, user]);
 
   function retry() {
@@ -134,7 +146,48 @@ function OrderItems({ order }: { order: Order }) {
   );
 }
 
-function Summary({ order }: { order: Order }) {
+function PaymentActions({ order, refresh }: { order: Order; refresh: () => void }) {
+  const session = useCartStore(state => state.session);
+  const active = useRef<AbortController | null>(null);
+  const [busy, setBusy] = useState(false);
+  useEffect(() => () => active.current?.abort(), []);
+
+  async function resume() {
+    if (active.current || !canPay(order)) return;
+    const controller = new AbortController();
+    active.current = controller;
+    const signal = AbortSignal.any([session, controller.signal]);
+    setBusy(true);
+    try {
+      const url = await checkoutUrl(order, signal);
+      if (!signal.aborted) window.location.assign(url);
+    } catch {
+      if (!signal.aborted) refresh();
+    }
+  }
+
+  const messages: Record<string, string> = {
+    pending: "Payment is pending. If you already paid, check the status before resuming.",
+    creating: "bKash checkout is being prepared.",
+    executing: "Payment verification is in progress. Please do not pay again.",
+    refund_due: "Your order was cancelled. A full refund is due.",
+    refunding: "Your refund is being verified.",
+    refunded: "Your payment has been refunded.",
+    void: "This payment was cancelled.",
+    paid: "Payment confirmed by bKash.",
+  };
+  return (
+    <div className="u-grid u-gap-2">
+      <p role="status" className="u-m-0">{messages[order.payment_status]}</p>
+      {canPay(order) && <Button disabled={busy} variant="primary" onClick={resume}>
+        {busy ? "Opening bKash…" : "Resume bKash payment"}
+      </Button>}
+      {unresolved(order) && <Button disabled={busy} variant="light" onClick={refresh}>Refresh status</Button>}
+    </div>
+  );
+}
+
+function Summary({ order, refresh }: { order: Order; refresh: () => void }) {
   return (
     <Card className={purchase.summary} elevation="sm">
       <div className={purchase.banner}>
@@ -149,6 +202,9 @@ function Summary({ order }: { order: Order }) {
         </div>
         <OrderProgress order={order} />
         <PriceBreakdown totals={order} />
+        {order.payment_method === "bkash" && (
+          <PaymentActions key={order.payment_status} order={order} refresh={refresh} />
+        )}
       </div>
     </Card>
   );
@@ -223,7 +279,7 @@ function AccountOrders({ orderId, page = 1 }: { orderId?: number; page?: number 
             </GridCol>
             <GridCol xs={12} lg={5}>
               <div className="u-flex u-flex-column u-gap-4">
-                {order && <Summary order={order} />}
+                {order && <Summary order={order} refresh={retry} />}
                 <aside className={order ? styles.help : styles.photo}>
                   {!order && <Image src="/food/pantry.webp" alt="" fill sizes="(min-width: 1024px) 40vw, 100vw" />}
                   <ChatCircleText size={32} weight="duotone" aria-hidden />

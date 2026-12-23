@@ -14,7 +14,7 @@ Use the [TypeScript types](../store-web/src/lib/types.ts), [Axios client](../sto
 
 | Decide by | Recommended starting point | Impact |
 | --- | --- | --- |
-| Catalog import | Keep fixture USD in development. Confirm launch currency and precision before entering real prices. | If launching in BDT, supply BDT prices and update formatting and price bands together. |
+| Catalog import | Bangladesh only, using BDT with two fractional digits. | Review illustrative pack prices and delivery rules before launch. |
 | Catalog integration | Every food pack is a distinct variant. Use the first ordered pack for listing price. | Matches current filters. Reject null variant IDs for packs. Support a hidden default SKU for simple products if needed. |
 | Session integration | Allow guest carts. Merge on login or registration by summing matching quantities, flag excess stock for review and block checkout until resolved. | Transfer once during session rotation. Refresh Zustand after identity changes and clear it on logout. |
 | Checkout integration | Require sign-in for the initial purchase flow. | Add a return to checkout after login. If guest purchases are required, design private receipt access and recovery before enabling them. |

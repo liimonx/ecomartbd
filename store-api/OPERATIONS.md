@@ -39,21 +39,21 @@ The adapter targets [bKash tokenized checkout](https://merchantdemo.sandbox.bka.
 ### Configuration
 
 - Use an isolated non-production installation with a publicly reachable HTTPS `APP_URL` at the API origin and the correct `FRONTEND_URL`. Disable debug output. Configure HTTPS session cookies and credentialed CORS as in the [setup guide](README.md).
-- Enter agreed BDT prices in minor units and set `STORE_CURRENCY=BDT`. Changing this setting does not convert the USD fixtures. Update display formatting and price bands in the storefront before enabling payment.
+- The catalog uses BDT only. Replace the demo prices with approved prices in poisha before launch. Set approved whole-taka cutoffs in `STORE_BDT_PRICE_BREAKS` and check `GET /api/catalog/settings`. Set flat shipping in minor units and discount and tax in basis points. Tax applies to discounted merchandise.
 - Store sandbox values for `BKASH_USERNAME`, `BKASH_PASSWORD`, `BKASH_APP_KEY` and `BKASH_APP_SECRET` in server secrets. Keep them out of browser variables, commits and logs. Set `BKASH_SANDBOX_ENABLED=true` only for the isolated integration. Clear cached configuration after local changes.
-- The default is disabled. Leave the integration disabled for the current USD storefront. Production rejects new checkout until live sales are implemented.
+- The default is disabled. Leave gateway calls disabled for local development. Production rejects new checkout until live sales are implemented.
 
 ### Payment and recovery
 
 1. A quoted bKash order starts in `pending_payment`. HTTP 201 means the order was saved. Show a payment step while it remains pending.
 2. The owner sends `POST /api/orders/{id}/bkash` and navigates to `data.checkout_url`. Only the hosted bKash page handles wallet credentials. Repeat starts reuse the saved URL.
 3. bKash returns to `GET /api/payments/bkash/{reference}`. Laravel matches the reference and payment ID. A successful browser return prompts server execution. Confirmation requires a completed gateway result with matching payment ID, invoice, amount, currency and a transaction ID. A failed or cancelled browser return leaves the order pending for review.
-4. After the redirect to `/orders/{id}`, load the authenticated order. Show success only for a verified paid order. The storefront still needs this integration.
+4. After the redirect to `/orders/{id}`, load the authenticated order. Show success only for a verified paid order. The storefront checks unresolved orders three more times with increasing delays and provides a manual refresh. A pending order can resume hosted checkout. Verification and refunds never start a second payment.
 5. After an uncertain execution, the API queries the stored payment. Finance can reconcile unresolved payments through the staff route. Orders in `executing` or `refunding` must be reconciled before further action. Do not issue a new charge or refund when the previous result is unknown. Investigate persistently unresolved operations with the merchant dashboard.
 6. A paid cancellation enters `refund_due`. Finance submits a full refund once. Subsequent reconciliation checks the original transaction, amount, currency and refund reference before marking it refunded. Partial refunds and returns after shipment remain open.
 
 ## Release checks
 
-The local tests simulate provider calls. Run `composer test` on the dedicated test database and `bash tests/Browser/run.sh` for Chromium. The browser test keeps the gateway disabled. A local offline PostgreSQL copy was started separately and verified for order totals, movement counts, stock and migration count. Rolling back and reapplying the two migrations was tested on a disposable copy only. Rolling them back removes Phase 5 data.
+The local tests simulate provider calls. Run `composer test` on the dedicated test database and `bash tests/Browser/run.sh` for Chromium. That browser test keeps the gateway disabled. The separate storefront integration suite uses a local-only PHP router, synthetic BDT prices, simulated bKash responses and the real staff cancellation and refund routes. It does not verify a merchant account. A local offline PostgreSQL copy was started separately and verified for order totals, movement counts, stock and migration count. Rolling back and reapplying the two migrations was tested on a disposable copy only. Rolling them back removes Phase 5 data.
 
 Before launch, exercise the merchant sandbox using the deployed callback origin. Check success, cancel, failed verification, duplicated callbacks, interrupted execution, refunds and reconciliation. Compare receipts, provider transaction references and stock movements. Verify actual staging cookies, preflight and account isolation. Test an alert for gateway errors and prolonged pending states. Restore a staging backup in isolation and rehearse code rollback with data preserved. Confirm shipping, taxes, discounts, staff policies, payment hold expiry and refund rules before enabling live sales.

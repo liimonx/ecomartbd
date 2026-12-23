@@ -1,5 +1,6 @@
 "use client";
 
+import type { CatalogSettings } from "@/lib/types";
 import type { Filters } from "@/lib/catalogFilters";
 import { Select, Checkbox } from "@shohojdhara/atomix";
 
@@ -10,14 +11,8 @@ const SORT_OPTIONS = [
   { value: "name-asc", label: "Name: A–Z" },
 ];
 
-const PRICE_RANGES = [
-  { value: "0-4", label: "Under $4" },
-  { value: "4-6", label: "$4 – $6" },
-  { value: "6-8", label: "$6 – $8" },
-  { value: "8+", label: "$8 and up" },
-];
-
 interface CollectionFilterProps {
+  settings: CatalogSettings;
   sort: string;
   priceRanges: string[];
   onSortChange: (val: Filters["sort"]) => void;
@@ -26,10 +21,21 @@ interface CollectionFilterProps {
 
 export default function CollectionFilter({
   sort,
+  settings,
   priceRanges,
   onSortChange,
   onPriceChange,
 }: CollectionFilterProps) {
+  const format = new Intl.NumberFormat("en-US", {
+    style: "currency", currencyDisplay: "narrowSymbol", currency: settings.currency, minimumFractionDigits: 0, maximumFractionDigits: 2,
+  });
+  const bands = settings.price_bands.map(({ key, min, max }) => ({
+    value: key,
+    label: max === null ? format.format(Number(min)) + " and up"
+      : min === "0.00" ? "Under " + format.format(Number(max))
+      : format.format(Number(min)) + " – " + format.format(Number(max)),
+  }));
+
   return (
     <div className="u-flex u-flex-column u-gap-6">
       <div>
@@ -42,10 +48,10 @@ export default function CollectionFilter({
           onChange={(e) => onSortChange(e.target.value as Filters["sort"])}
         />
       </div>
-      <div>
+      {bands.length > 0 && <div>
         <p className="u-font-semibold u-mb-2">Price Range</p>
         <div className="u-flex u-flex-column u-gap-2">
-          {PRICE_RANGES.map((range) => (
+          {bands.map((range) => (
             <Checkbox
               key={range.value}
               id={`price-${range.value}`}
@@ -55,7 +61,7 @@ export default function CollectionFilter({
             />
           ))}
         </div>
-      </div>
+      </div>}
     </div>
   );
 }

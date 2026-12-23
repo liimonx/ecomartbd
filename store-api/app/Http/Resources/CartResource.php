@@ -38,6 +38,6 @@ class CartResource extends JsonResource
             ];
         });
 
-        return ['id' => $this->id, 'items' => $items, 'total' => Money::decimal($total)];
+        return ['id' => $this->id, 'currency' => config('store.currency'), 'items' => $items, 'total' => Money::decimal($total)];
     }
 }

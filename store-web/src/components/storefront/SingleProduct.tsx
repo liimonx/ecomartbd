@@ -24,16 +24,12 @@ import {
 import { useMutation } from "@/lib/useMutation";
 import { useCartStore } from "@/store/cartStore";
 import type { Product, Variant } from "@/lib/types";
+import { money } from "./PriceBreakdown";
 import { ProductGallery } from "./ProductGallery";
 import { ProductShare } from "./ProductShare";
 
 const phone = "01717171717";
 const whatsapp = "01717171717";
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-const money = (cents: number) => currency.format(cents / 100);
 const benefits = [
   { icon: Tag, title: "Clear pricing", text: "See savings by pack size" },
   {
@@ -61,8 +57,9 @@ export default function SingleProduct({ product }: { product: Product }) {
   const [buying, setBuying] = useState(false);
   const { addItem, loading, loadError } = useCartStore();
 
-  const price = Math.round(Number(variant?.price ?? product.price) * 100);
-  const regular = variant?.regularPrice ? Math.round(Number(variant.regularPrice) * 100) : price;
+  const unit = variant?.price ?? product.price;
+  const price = Number(unit.replace(".", ""));
+  const regular = variant?.regularPrice ? Number(variant.regularPrice.replace(".", "")) : price;
   const discount = regular - price;
   const stock = variant?.stock ?? 0;
   const unavailable = stock <= 0;
@@ -117,11 +114,11 @@ export default function SingleProduct({ product }: { product: Product }) {
             </header>
             <div className="u-flex u-items-center u-flex-wrap u-gap-3">
               <strong className="u-text-brand-emphasis u-text-2xl u-font-bold">
-                {money(price)}
+                {money(unit, product.currency)}
               </strong>
               {discount > 0 && (
                 <>
-                  <del>{money(regular)}</del>
+                  <del>{money(variant?.regularPrice ?? unit, product.currency)}</del>
                   <Badge
                     variant="danger"
                     label={`-${Math.round((discount * 100) / regular)}% OFF`}
@@ -162,11 +159,11 @@ export default function SingleProduct({ product }: { product: Product }) {
                     aria-live="polite"
                   >
                     <strong className="u-text-brand-emphasis u-text-lg u-font-bold">
-                      {money(price * quantity)}
+                      {money(unit, product.currency, quantity)}
                     </strong>
                     {discount > 0 && (
                       <span className="u-text-xs u-font-bold u-text-info-emphasis u-border u-border-info u-rounded u-p-1">
-                        Save {money(discount * quantity)}
+                        Save {money((discount / 100).toFixed(2), product.currency, quantity)}
                       </span>
                     )}
                   </div>

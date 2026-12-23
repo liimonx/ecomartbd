@@ -39,7 +39,7 @@ class BkashTest extends TestCase
             $this->assertTrue($request->hasHeader('X-App-Key', 'key'));
             $payment = BkashPayment::sole();
             if ($path === 'create') {
-                $this->assertSame('6.99', $request['amount']);
+                $this->assertSame('699.00', $request['amount']);
                 $this->assertSame('BDT', $request['currency']);
                 $this->assertSame($payment->reference, $request['merchantInvoiceNumber']);
                 $this->assertSame('https://api.example.test/api/payments/bkash/'.$payment->reference, $request['callbackURL']);
@@ -53,7 +53,7 @@ class BkashTest extends TestCase
                     return Http::response([], 504);
                 }
 
-                return Http::response(['originalTrxID' => 'TR1', 'refundTrxID' => 'RF1', 'amount' => '6.99',
+                return Http::response(['originalTrxID' => 'TR1', 'refundTrxID' => 'RF1', 'amount' => '699.00',
                     'currency' => 'BDT', 'transactionStatus' => 'Completed']);
             }
             $this->assertContains($path, ['execute', 'status']);
@@ -63,7 +63,7 @@ class BkashTest extends TestCase
 
             return Http::response([
                 'transactionStatus' => 'Completed', 'statusCode' => '0000', 'paymentID' => 'P1',
-                'amount' => $this->scenario === 'wrong_amount' ? '0.01' : '6.99', 'currency' => 'BDT',
+                'amount' => $this->scenario === 'wrong_amount' ? '0.01' : '699.00', 'currency' => 'BDT',
                 'merchantInvoiceNumber' => $payment->reference, 'trxID' => 'TR1',
             ]);
         }]);

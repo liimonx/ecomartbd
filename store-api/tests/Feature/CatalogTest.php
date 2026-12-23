@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use Database\Seeders\BdtDemoPriceSeeder;
 use Database\Seeders\CatalogSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -18,15 +19,39 @@ class CatalogTest extends TestCase
         $this->seed(CatalogSeeder::class);
     }
 
+    public function test_demo_price_upgrade_only_changes_original_fixture_prices(): void
+    {
+        DB::table('variants')->where('id', 1)->update(['price_minor' => 700]);
+        DB::table('variants')->where('id', 2)->update(['price_minor' => 1199, 'regular_price_minor' => 1399, 'stock' => 1]);
+        $this->seed(BdtDemoPriceSeeder::class);
+        $this->seed(BdtDemoPriceSeeder::class);
+        $this->assertDatabaseHas('variants', ['id' => 1, 'price_minor' => 700]);
+        $this->assertDatabaseHas('variants', ['id' => 2, 'price_minor' => 119900, 'regular_price_minor' => 139900, 'stock' => 1]);
+    }
+
+    public function test_store_currency_and_price_filters_use_the_same_configured_bands(): void
+    {
+        $this->getJson('/api/catalog/settings')->assertOk()->assertJsonPath('data.currency', 'BDT')
+            ->assertJsonPath('data.price_bands.3.key', '1000+');
+        config(['store.price_breaks' => '250,5000']);
+        DB::table('variants')->where('id', 1)->update(['price_minor' => 500000]);
+        $this->getJson('/api/catalog/settings')->assertOk()->assertJsonPath('data.currency', 'BDT')
+            ->assertJsonPath('data.price_bands.1', ['key' => '250-5000', 'min' => '250.00', 'max' => '5000.00']);
+        $this->getJson('/api/collections/all?price_ranges[]=5000%2B')->assertOk()
+            ->assertJsonPath('data.products.*.id', [1])->assertJsonPath('data.products.0.currency', 'BDT');
+        $this->getJson('/api/products?price_ranges[]=8%2B')->assertUnprocessable();
+        $this->withHeader('Origin', 'http://localhost:3000')->getJson('/api/cart')->assertJsonPath('data.currency', 'BDT');
+    }
+
     public function test_product_exposes_ordered_packs_and_images_with_exact_prices(): void
     {
         $this->getJson('/api/products/medjool-dates')->assertOk()
             ->assertJsonPath('data.id', 1)
-            ->assertJsonPath('data.price', '6.99')
+            ->assertJsonPath('data.price', '699.00')
             ->assertJsonPath('data.images', ['/food/medjool-dates.webp', '/food/medjool-dates-green.webp'])
             ->assertJsonPath('data.variants.1.value', '500 g')
-            ->assertJsonPath('data.variants.1.price', '11.99')
-            ->assertJsonPath('data.variants.1.regularPrice', '13.99')
+            ->assertJsonPath('data.variants.1.price', '1199.00')
+            ->assertJsonPath('data.variants.1.regularPrice', '1399.00')
             ->assertJsonPath('data.variants.2.stock', 0)
             ->assertJsonMissingPath('data.variants.0.regularPrice')
             ->assertJsonMissingPath('data.variants.0.sku');
@@ -65,7 +90,7 @@ class CatalogTest extends TestCase
 
     public function test_multiple_bands_are_applied_before_sorting_and_pagination(): void
     {
-        $url = '/api/collections/all?price_ranges[]=0-4&price_ranges[]=8%2B&sort=price-desc&per_page=2&page=2';
+        $url = '/api/collections/all?price_ranges[]=0-250&price_ranges[]=1000%2B&sort=price-desc&per_page=2&page=2';
         $this->getJson($url)->assertOk()->assertJsonPath('data.products.*.id', [8, 5])
             ->assertJsonPath('meta.current_page', 2)->assertJsonPath('meta.per_page', 2)
             ->assertJsonPath('meta.last_page', 3)->assertJsonPath('meta.total', 5);
@@ -73,9 +98,9 @@ class CatalogTest extends TestCase
 
     public function test_band_boundaries_and_ties_use_the_first_pack_and_product_id(): void
     {
-        DB::table('variants')->whereIn('id', [1, 4])->update(['price_minor' => 400]);
-        DB::table('variants')->where('id', 6)->update(['price_minor' => 600]);
-        $this->getJson('/api/products?price_ranges[]=4-6&sort=price-asc')
+        DB::table('variants')->whereIn('id', [1, 4])->update(['price_minor' => 25000]);
+        DB::table('variants')->where('id', 6)->update(['price_minor' => 50000]);
+        $this->getJson('/api/products?price_ranges[]=250-500&sort=price-asc')
             ->assertOk()->assertJsonPath('data.*.id', [1, 2, 6]);
     }
 

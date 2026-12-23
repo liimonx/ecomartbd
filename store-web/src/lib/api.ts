@@ -35,7 +35,7 @@ export function apiErrorMessage(error: unknown): string {
         return "Your session expired. Please try again.";
       case 409:
         switch (apiErrorDetails(error)?.code) {
-          case "quote_changed":
+          case "quote_changed": return "Your checkout quote changed. Review the new totals before placing your order.";
           case "price_conflict": return "Prices changed. Review the latest total before continuing.";
           case "empty_cart": return "Your cart is empty. Refresh it before continuing.";
           case "idempotency_conflict": return "Check your orders before placing another order.";

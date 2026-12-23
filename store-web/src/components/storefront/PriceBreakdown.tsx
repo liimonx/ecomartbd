@@ -4,11 +4,11 @@ export function money(amount: string, currency: string, quantity = 1) {
   const minor = BigInt(amount.replace(".", "")) * BigInt(quantity);
   const fraction = (minor % BigInt(100)).toString().padStart(2, "0");
   return new Intl.NumberFormat("en-US", {
-    style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2,
+    style: "currency", currency, currencyDisplay: "narrowSymbol", minimumFractionDigits: 2, maximumFractionDigits: 2,
   }).formatToParts(minor / BigInt(100)).map(part => part.type === "fraction" ? fraction : part.value).join("");
 }
 
-export default function PriceBreakdown({ totals }: { totals: Omit<Quote, "quote_id"> }) {
+export default function PriceBreakdown({ totals }: { totals: Omit<Quote, "quote_id" | "currency"> & { currency: string } }) {
   const { currency, subtotal, discount, shipping, tax, total } = totals;
   return (
     <dl className="u-grid u-gap-2 u-m-0 u-border-t u-pt-4">

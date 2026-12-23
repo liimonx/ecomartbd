@@ -56,9 +56,9 @@ for (const [path, text] of routes) {
 test("collection filter and sort components work together", async ({ page }) => {
   await page.goto("/collections/all");
   const main = page.getByRole("main");
-  await main.getByText("Under $4", { exact: true }).click();
+  await main.getByText("Under ৳250", { exact: true }).click();
   await expect(main).toContainText("4 products");
-  await main.getByText("Under $4", { exact: true }).click();
+  await main.getByText("Under ৳250", { exact: true }).click();
   await expect(main).toContainText("9 products");
   await main.locator(".c-select__selected").click();
   await main.locator("#sort-opt-price-desc").click();

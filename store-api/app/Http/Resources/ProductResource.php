@@ -15,6 +15,7 @@ class ProductResource extends JsonResource
             'name' => $this->name,
             'slug' => $this->slug,
             'description' => $this->description,
+            'currency' => config('store.currency'),
             'price' => Money::decimal($this->variants->first()->price_minor),
             'images' => $this->images->pluck('path'),
             'variants' => VariantResource::collection($this->variants),
