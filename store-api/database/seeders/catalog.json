@@ -1,0 +1,413 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "name": "Medjool Dates",
+      "slug": "medjool-dates",
+      "description": "Soft dates with a caramel-like sweetness. Remove the pit and tuck a cashew inside for a quick snack.",
+      "variants": [
+        {
+          "id": 1,
+          "name": "Pack size",
+          "value": "250 g",
+          "price": "6.99",
+          "stock": 3
+        },
+        {
+          "id": 2,
+          "name": "Pack size",
+          "value": "500 g",
+          "price": "11.99",
+          "stock": 7,
+          "regularPrice": "13.99"
+        },
+        {
+          "id": 3,
+          "name": "Pack size",
+          "value": "1000 g",
+          "price": "22.99",
+          "stock": 0
+        }
+      ],
+      "relatedIds": [
+        8,
+        9,
+        6,
+        2,
+        3
+      ],
+      "images": [
+        "/food/medjool-dates.webp",
+        "/food/medjool-dates-green.webp"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "Wildflower Honey",
+      "slug": "wildflower-honey",
+      "description": "Amber honey with a light floral finish. Stir a spoonful into tea or drizzle it over yogurt and nuts.",
+      "variants": [
+        {
+          "id": 4,
+          "name": "Pack size",
+          "value": "250 g",
+          "price": "8.50",
+          "stock": 12
+        },
+        {
+          "id": 5,
+          "name": "Pack size",
+          "value": "500 g",
+          "price": "15.00",
+          "stock": 6
+        }
+      ],
+      "relatedIds": [
+        7,
+        6,
+        3,
+        1,
+        8
+      ],
+      "images": [
+        "/food/wildflower-honey.webp",
+        "/food/wildflower-honey-green.webp"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Date Palm Jaggery",
+      "slug": "date-palm-jaggery",
+      "description": "Rich, crumbly khejur gur with deep caramel notes. Grate it over warm pitha or melt it into rice pudding.",
+      "variants": [
+        {
+          "id": 6,
+          "name": "Pack size",
+          "value": "250 g",
+          "price": "4.50",
+          "stock": 10
+        },
+        {
+          "id": 7,
+          "name": "Pack size",
+          "value": "500 g",
+          "price": "8.00",
+          "stock": 5
+        }
+      ],
+      "relatedIds": [
+        7,
+        8,
+        9,
+        1,
+        2
+      ],
+      "images": [
+        "/food/date-palm-jaggery.webp",
+        "/food/date-palm-jaggery-green.webp"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "Garam Masala",
+      "slug": "garam-masala",
+      "description": "A fragrant blend of ground spices with notes of cinnamon and cardamom. Finish a pot of dal or curry with a pinch.",
+      "variants": [
+        {
+          "id": 8,
+          "name": "Pack size",
+          "value": "50 g",
+          "price": "2.99",
+          "stock": 15
+        },
+        {
+          "id": 9,
+          "name": "Pack size",
+          "value": "100 g",
+          "price": "5.25",
+          "stock": 8
+        }
+      ],
+      "relatedIds": [
+        9,
+        8,
+        5,
+        7,
+        6
+      ],
+      "images": [
+        "/food/garam-masala.webp",
+        "/food/garam-masala-green.webp"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Spicy Chanachur",
+      "slug": "spicy-chanachur",
+      "description": "Crunchy sev, fried lentils and peanuts with a kick of chilli. Toss with chopped onion and lime just before serving.",
+      "variants": [
+        {
+          "id": 10,
+          "name": "Pack size",
+          "value": "200 g",
+          "price": "3.25",
+          "stock": 14
+        },
+        {
+          "id": 11,
+          "name": "Pack size",
+          "value": "400 g",
+          "price": "5.99",
+          "stock": 7
+        }
+      ],
+      "relatedIds": [
+        7,
+        6,
+        9,
+        4,
+        8
+      ],
+      "images": [
+        "/food/spicy-chanachur.webp",
+        "/food/spicy-chanachur-green.webp"
+      ]
+    },
+    {
+      "id": 6,
+      "name": "Almond & Pumpkin Seed Mix",
+      "slug": "almond-seed-mix",
+      "description": "Whole almonds and green pumpkin seeds add crunch to breakfast bowls. Mix in golden raisins for a sweet contrast.",
+      "variants": [
+        {
+          "id": 12,
+          "name": "Pack size",
+          "value": "200 g",
+          "price": "5.75",
+          "stock": 9
+        },
+        {
+          "id": 13,
+          "name": "Pack size",
+          "value": "400 g",
+          "price": "10.50",
+          "stock": 6
+        }
+      ],
+      "relatedIds": [
+        8,
+        9,
+        1,
+        2,
+        5
+      ],
+      "images": [
+        "/food/almond-seed-mix.webp",
+        "/food/almond-seed-mix-green.webp"
+      ]
+    },
+    {
+      "id": 7,
+      "name": "Loose Leaf Black Tea",
+      "slug": "black-tea",
+      "description": "A full-bodied black tea that brews to a deep amber. Enjoy it plain or simmer with milk and a little jaggery.",
+      "variants": [
+        {
+          "id": 14,
+          "name": "Pack size",
+          "value": "100 g",
+          "price": "3.99",
+          "stock": 16
+        },
+        {
+          "id": 15,
+          "name": "Pack size",
+          "value": "250 g",
+          "price": "8.75",
+          "stock": 8
+        }
+      ],
+      "relatedIds": [
+        2,
+        3,
+        5,
+        1,
+        6
+      ],
+      "images": [
+        "/food/black-tea.webp",
+        "/food/black-tea-green.webp"
+      ]
+    },
+    {
+      "id": 8,
+      "name": "Golden Raisins",
+      "slug": "golden-raisins",
+      "description": "Chewy golden raisins bring a little sweetness to pulao, homemade granola and bowls of warm oats.",
+      "variants": [
+        {
+          "id": 16,
+          "name": "Pack size",
+          "value": "200 g",
+          "price": "3.50",
+          "stock": 8
+        },
+        {
+          "id": 17,
+          "name": "Pack size",
+          "value": "400 g",
+          "price": "6.25",
+          "stock": 5
+        }
+      ],
+      "relatedIds": [
+        9,
+        1,
+        6,
+        2,
+        3
+      ],
+      "images": [
+        "/food/golden-raisins.webp",
+        "/food/golden-raisins-green.webp"
+      ]
+    },
+    {
+      "id": 9,
+      "name": "Whole Cashews",
+      "slug": "whole-cashews",
+      "description": "Mild, buttery cashews for snacking or cooking. Toast them lightly to scatter over biryani.",
+      "variants": [
+        {
+          "id": 18,
+          "name": "Pack size",
+          "value": "250 g",
+          "price": "7.50",
+          "stock": 11
+        },
+        {
+          "id": 19,
+          "name": "Pack size",
+          "value": "500 g",
+          "price": "13.99",
+          "stock": 6
+        }
+      ],
+      "relatedIds": [
+        6,
+        8,
+        4,
+        1,
+        5
+      ],
+      "images": [
+        "/food/whole-cashews.webp",
+        "/food/whole-cashews-green.webp"
+      ]
+    }
+  ],
+  "collections": [
+    {
+      "id": 1,
+      "name": "All Products",
+      "slug": "all",
+      "productIds": []
+    },
+    {
+      "id": 2,
+      "name": "Featured",
+      "slug": "featured",
+      "productIds": [
+        1,
+        2,
+        4,
+        7,
+        9
+      ]
+    },
+    {
+      "id": 3,
+      "name": "Best Sellers",
+      "slug": "best-sellers",
+      "productIds": [
+        2,
+        5,
+        6
+      ]
+    },
+    {
+      "id": 4,
+      "name": "New Arrivals",
+      "slug": "new",
+      "productIds": [
+        7,
+        8,
+        9
+      ]
+    },
+    {
+      "id": 5,
+      "name": "Sale",
+      "slug": "sale",
+      "productIds": []
+    },
+    {
+      "name": "Dry Food",
+      "slug": "dry-food",
+      "id": 6,
+      "productIds": [
+        1,
+        8
+      ]
+    },
+    {
+      "name": "Honey",
+      "slug": "honey",
+      "id": 7,
+      "productIds": [
+        2
+      ]
+    },
+    {
+      "name": "Jaggery",
+      "slug": "jaggery",
+      "id": 8,
+      "productIds": [
+        3
+      ]
+    },
+    {
+      "name": "Masala",
+      "slug": "masala",
+      "id": 9,
+      "productIds": [
+        4
+      ]
+    },
+    {
+      "name": "Mix Food",
+      "slug": "mix-food",
+      "id": 10,
+      "productIds": [
+        5
+      ]
+    },
+    {
+      "name": "Nuts & Seeds",
+      "slug": "nuts-seeds",
+      "id": 11,
+      "productIds": [
+        6,
+        9
+      ]
+    },
+    {
+      "name": "Tea",
+      "slug": "tea",
+      "id": 12,
+      "productIds": [
+        7
+      ]
+    }
+  ]
+}

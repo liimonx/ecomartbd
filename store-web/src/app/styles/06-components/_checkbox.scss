@@ -1,0 +1,21 @@
+.c-checkbox {
+  --atomix-checkbox-font-size: 0.9375rem;
+  --atomix-checkbox-spacer: var(--atomix-spacing-3);
+  --atomix-checkbox-border-color-hover: var(--atomix-focus-border-color);
+  --atomix-checkbox-checked-text-color: var(--atomix-light-text-emphasis);
+
+  &__input {
+    flex-shrink: 0;
+
+    // The storefront does not load Atomix's optional Lux Icon font.
+    &:checked::before {
+      content: "✓";
+      font-family: var(--atomix-body-font-family);
+      font-weight: var(--atomix-font-weight-bold);
+    }
+  }
+
+  &__label {
+    line-height: 1.5;
+  }
+}

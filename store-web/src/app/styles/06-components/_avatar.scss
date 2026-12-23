@@ -1,0 +1,64 @@
+/**
+ * Avatar Component Additive Polish
+ * =============================================================================
+ *
+ * Applies additional visual polish (tactile click lift, presence indicators,
+ * and overlapping avatar group layouts) to the core Atomix Avatar component.
+ *
+ * @see https://atomix.design/docs/components/avatar
+ */
+
+@use "../01-settings/avatar" as av;
+@use "../01-settings/tokens" as tok;
+
+// =============================================================================
+// Additive Polish & Enhancements
+// =============================================================================
+.c-avatar {
+  transition:
+    opacity tok.$transition-duration-fast tok.$easing,
+    transform tok.$transition-duration-fast tok.$easing,
+    box-shadow tok.$transition-duration-fast tok.$easing;
+
+  // Clickable interactive state enhancements (pointer cursor + dynamic lift)
+  &[role="button"],
+  &--interactive {
+    cursor: pointer;
+
+    &:hover {
+      transform: scale(1.05);
+      box-shadow: tok.$box-shadow-sm;
+    }
+
+    &:active {
+      transform: scale(0.97);
+    }
+
+    &:focus-visible {
+      outline: av.$avatar-focus-ring-width solid av.$avatar-focus-ring-color;
+      outline-offset: 2px;
+    }
+  }
+
+  // Stacking negative margin overlaps within an avatar group
+  &-group .c-avatar {
+    margin-inline-start: av.$avatar-group-overlap;
+    border: av.$avatar-border-width solid var(--atomix-primary-bg-subtle);
+
+    &:first-child {
+      margin-inline-start: 0;
+    }
+  }
+
+  // Presence status indicator dot (e.g. online indicator)
+  &__presence {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: av.$avatar-presence-size;
+    height: av.$avatar-presence-size;
+    border-radius: 50%;
+    border: av.$avatar-border-width solid var(--atomix-primary-bg-subtle);
+    background: av.$avatar-presence-bg;
+  }
+}

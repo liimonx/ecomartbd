@@ -1,0 +1,104 @@
+/**
+ * Tabs Component Additive Polish
+ * =============================================================================
+ *
+ * Extends core tabs with solid separator base line, flex equal-distribution rails,
+ * premium gradient sliding indicator lines under active buttons, and panel slide transitions.
+ *
+ * @see https://atomix.design/docs/components/tabs
+ */
+
+@use "../01-settings/tokens" as tok;
+@use "../01-settings/tabs" as t;
+
+// =============================================================================
+// Additive Visual Enhancements
+// =============================================================================
+.c-tabs {
+  // ── Nav container — bottom separator line beneath all tabs ──
+  &__nav {
+    position: relative;
+    border-bottom: 1px solid var(--atomix-border-color);
+    gap: 0;
+  }
+
+  // ── Individual nav item — equal flex distribution ──
+  &__nav-item {
+    flex: 1;
+  }
+
+  // ── Nav button — refined interaction layer ──
+  &__nav-btn {
+    position: relative;
+    white-space: nowrap;
+    letter-spacing: 0.01em;
+    transition:
+      color tok.$transition-duration tok.$easing,
+      background-color tok.$transition-duration tok.$easing,
+      border-color tok.$transition-duration tok.$easing;
+
+    // Gradient active indicator that replaces the raw border-bottom tick
+    &::after {
+      content: "";
+      position: absolute;
+      bottom: -1px; // sits flush on top of the nav border-bottom
+      left: 50%;
+      width: 0%;
+      height: 2px;
+      border-radius: 2px 2px 0 0;
+      background: linear-gradient(
+        90deg,
+        var(--atomix-primary),
+        var(--atomix-primary-hover, var(--atomix-primary))
+      );
+      transform: translateX(-50%);
+      transition: width tok.$transition-duration tok.$easing;
+    }
+
+    // Active state — slide indicator in + strengthen label
+    &.is-active {
+      font-weight: 600;
+
+      &::after {
+        width: 100%;
+      }
+    }
+
+    // Hover micro-animation — peek the indicator
+    &:not(.is-active):not(:disabled):not(.is-disabled):hover {
+      &::after {
+        width: 40%;
+        opacity: 0.5;
+      }
+    }
+
+    // Disabled — muted and no interaction
+    &:disabled,
+    &.is-disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+
+      &::after {
+        display: none;
+      }
+    }
+  }
+
+  // ── Panel — fade-in with a subtle upward slide ──
+  &__panel {
+    transition:
+      opacity tok.$transition-duration tok.$easing,
+      transform tok.$transition-duration tok.$easing;
+    transform: translateY(4px);
+
+    &.is-active {
+      transform: translateY(0);
+    }
+  }
+
+  // ── Panel body — comfortable reading width ──
+  &__panel-body {
+    padding-top: 16px;
+    padding-bottom: 6px;
+  }
+}

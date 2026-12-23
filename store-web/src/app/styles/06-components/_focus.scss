@@ -1,0 +1,19 @@
+// Use the same keyboard indicator across Atomix controls and linked cards.
+:is(
+  .c-btn,
+  .c-input,
+  .c-select__selected,
+  .c-checkbox__input,
+  .c-navbar__toggler,
+  .c-navbar__brand a,
+  .c-nav__link,
+  .c-breadcrumb__link,
+  .c-footer__link,
+  .c-footer__social-link,
+  .c-card__title a,
+  a:has(> .c-card)
+):focus-visible {
+  outline: var(--atomix-focus-ring-width) solid var(--atomix-focus-border-color);
+  outline-offset: var(--atomix-focus-ring-offset);
+}
+

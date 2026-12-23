@@ -1,0 +1,515 @@
+@use "sass:color";
+
+// Ecomart pantry palette
+$black: #000000;
+$white: #ffffff;
+
+// Tea leaves
+$primary-1: #f0f8ef;
+$primary-2: #dcefdc;
+$primary-3: #b7dbbd;
+$primary-4: #83bd94;
+$primary-5: #439064;
+$primary-6: #21633f;
+$primary-7: #194f32;
+$primary-8: #153f2a;
+$primary-9: #102f20;
+$primary-10: #0b2117;
+
+// Honey
+$secondary-1: #fff9eb;
+$secondary-2: #ffedc4;
+$secondary-3: #ffdb91;
+$secondary-4: #f9bd56;
+$secondary-5: #eba02a;
+$secondary-6: #c47a12;
+$secondary-7: #995608;
+$secondary-8: #78410c;
+$secondary-9: #59300b;
+$secondary-10: #3c2009;
+
+// ── Red — Danger / Error (Vibrant Rose/Crimson) ────────────────────
+$red-1: #fff1f2;
+$red-2: #ffe4e6;
+$red-3: #fecdd3;
+$red-4: #fda4af;
+$red-5: #fb7185;
+$red-6: #e11d48;
+$red-7: #be123c;
+$red-8: #9f1239;
+$red-9: #881337;
+$red-10: #4c0519;
+
+// ── Green — Success (Vibrant Emerald) ─────────────────────────
+$green-1: #ecfdf5;
+$green-2: #d1fae5;
+$green-3: #a7f3d0;
+$green-4: #6ee7b7;
+$green-5: #34d399;
+$green-6: #10b981;
+$green-7: #059669;
+$green-8: #047857;
+$green-9: #065f46;
+$green-10: #022c22;
+
+// ── Yellow — Warning (Vibrant Amber) ─────────────────────────────────────────
+$yellow-1: #fffbeb;
+$yellow-2: #fef3c7;
+$yellow-3: #fde68a;
+$yellow-4: #fcd34d;
+$yellow-5: #fbbf24;
+$yellow-6: #f59e0b;
+$yellow-7: #d97706;
+$yellow-8: #b45309;
+$yellow-9: #92400e;
+$yellow-10: #451a03;
+
+// ── Blue — Info (Ocean Blue) ──────────────────────────────────────────────────
+$blue-1: #eff6ff;
+$blue-2: #dbeafe;
+$blue-3: #bfdbfe;
+$blue-4: #93c5fd;
+$blue-5: #60a5fa;
+$blue-6: #3b82f6;
+$blue-7: #2563eb;
+$blue-8: #1d4ed8;
+$blue-9: #1e40af;
+$blue-10: #172554;
+
+// Warm neutrals
+$gray-1: #fcfaf5;
+$gray-2: #f5f1e7;
+$gray-3: #e8e4d9;
+$gray-4: #d5d3c7;
+$gray-5: #969d90;
+$gray-6: #656e61;
+$gray-7: #495346;
+$gray-8: #343f34;
+$gray-9: #202e24;
+$gray-10: #162219;
+$gray-11: #0e1711;
+
+// Primitives Overlay
+$overlay-1: rgba($black, 0.3) !default;
+$overlay-2: rgba($gray-8, 0.6) !default;
+
+//Text colors emphasis
+$primary-text: $gray-9 !default;
+$secondary-text: $gray-7 !default;
+$tertiary-text: $gray-6 !default;
+$disabled-text: $gray-5 !default;
+$invert-text: $gray-10 !default;
+$brand-text: $primary-6 !default;
+$error-text: $red-7 !default;
+$success-text: $green-8 !default;
+$warning-text: $yellow-9 !default;
+$info-text: $blue-8 !default;
+$light-text: $gray-1 !default;
+$dark-text: $gray-9 !default;
+
+// Text colors dark emphasis
+$primary-text-dark: $white !default;
+$secondary-text-dark: $gray-4 !default;
+$tertiary-text-dark: $gray-5 !default;
+$disabled-text-dark: $gray-6 !default;
+$invert-text-dark: $gray-2 !default;
+$brand-text-dark: $primary-2 !default;
+$error-text-dark: $red-4 !default;
+$success-text-dark: $green-4 !default;
+$warning-text-dark: $yellow-4 !default;
+$info-text-dark: $blue-4 !default;
+$light-text-dark: $gray-1 !default;
+$dark-text-dark: $gray-8 !default;
+
+// Background colors subtle
+$primary-bg: $white !default;
+$secondary-bg: $gray-2 !default;
+$tertiary-bg: $gray-3 !default;
+$invert-bg: $gray-10 !default;
+$brand-bg: $primary-2 !default;
+$error-bg: $red-2 !default;
+$success-bg: $green-2 !default;
+$warning-bg: $yellow-2 !default;
+$info-bg: $blue-2 !default;
+$light-bg: $gray-2 !default;
+$dark-bg: $gray-9 !default;
+
+// Background colors dark subtle
+$primary-bg-dark: $gray-11 !default;
+$secondary-bg-dark: $gray-8 !default;
+$tertiary-bg-dark: $gray-7 !default;
+$invert-bg-dark: $white !default;
+$brand-bg-dark: $primary-8 !default;
+$error-bg-dark: $red-10 !default;
+$success-bg-dark: $green-9 !default;
+$warning-bg-dark: $yellow-10 !default;
+$info-bg-dark: $blue-10 !default;
+$light-bg-dark: $gray-2 !default;
+$dark-bg-dark: $gray-9 !default;
+
+// Border color
+$primary-border: $gray-4 !default;
+$secondary-border: $gray-9 !default;
+$brand-border: $primary-6 !default;
+$error-border: $red-6 !default;
+$success-border: $green-6 !default;
+$warning-border: $yellow-6 !default;
+$info-border: $blue-6 !default;
+$light-border: $gray-1 !default;
+$dark-border: $gray-9 !default;
+
+// Border color dark
+$primary-border-dark: $gray-7 !default;
+$secondary-border-dark: $gray-1 !default;
+$brand-border-dark: $primary-6 !default;
+$error-border-dark: $red-6 !default;
+$success-border-dark: $green-6 !default;
+$warning-border-dark: $yellow-6 !default;
+$info-border-dark: $blue-6 !default;
+$light-border-dark: $gray-2 !default;
+$dark-border-dark: $gray-8 !default;
+
+// theme colors
+$primary: $primary-6 !default;
+$secondary: $secondary-3 !default;
+$light: $gray-1 !default;
+$dark: $gray-9 !default;
+$success: $green-6 !default;
+$info: $blue-6 !default;
+$warning: $yellow-6 !default;
+$error: $red-7 !default;
+
+// Theme colors Dark
+$primary-dark: $primary-6 !default;
+$secondary-dark: $gray-8 !default;
+$light-dark: $gray-1 !default;
+$dark-dark: $gray-9 !default;
+$success-dark: $green-6 !default;
+$info-dark: $blue-6 !default;
+$warning-dark: $yellow-6 !default;
+$error-dark: $red-6 !default;
+
+// Theme hover background
+$primary-hover: $primary-7 !default;
+$secondary-hover: $secondary-4 !default;
+$light-hover: $gray-3 !default;
+$dark-hover: $gray-8 !default;
+$success-hover: $green-7 !default;
+$info-hover: $blue-7 !default;
+$warning-hover: $yellow-7 !default;
+$error-hover: $red-8 !default;
+
+// Theme hover background for dark theme
+$primary-hover-dark: $primary-7 !default;
+$secondary-hover-dark: $gray-7 !default;
+$light-hover-dark: $gray-6 !default;
+$dark-hover-dark: $gray-8 !default;
+$info-hover-dark: $blue-5 !default;
+$success-hover-dark: $green-5 !default;
+$warning-hover-dark: $yellow-6 !default;
+$error-hover-dark: $red-5 !default;
+
+//  Mischelleneous Colors
+$color-contrast-dark: $black !default;
+$color-contrast-light: $white !default;
+
+$body-color: $primary-text !default;
+$body-bg: $gray-1 !default;
+$headings-color: $primary-text !default;
+$link-color: $primary !default;
+$link-decoration: none !default;
+$link-hover-color: color.adjust($link-color, $lightness: -15%) !default;
+$link-hover-decoration: null !default;
+$code-color: $red-6 !default;
+$mark-bg: $yellow-3 !default;
+
+// Form validation colors
+$form-valid-color: $green-6 !default;
+$form-valid-border-color: $green-6 !default;
+$form-invalid-color: $red-6 !default;
+$form-invalid-border-color: $red-6 !default;
+
+$body-color-dark: $primary-text-dark !default;
+$body-bg-dark: $primary-bg-dark !default;
+
+// Dark mode colors
+$headings-color-dark: $gray-2 !default;
+$link-color-dark: $primary-3 !default;
+$link-hover-color-dark: color.adjust($link-color-dark, $lightness: 15%) !default;
+$code-color-dark: $red-4 !default;
+$border-color-translucent-dark: rgba($white, 0.1) !default;
+
+// Form validation dark mode colors
+$form-valid-color-dark: $green-4 !default;
+$form-valid-border-color-dark: $green-4 !default;
+$form-invalid-color-dark: $red-4 !default;
+$form-invalid-border-color-dark: $red-4 !default;
+
+$focus-border-color: $primary-5 !default;
+$focus-border-color-dark: $primary-4 !default;
+
+$component-active-color: $white !default;
+$component-active-bg: $primary !default;
+
+// Gradient theme colors for light mode
+$gradient-primary: linear-gradient(135deg, $primary-2, $primary-3, $primary-4) !default;
+$gradient-secondary: linear-gradient(135deg, $secondary-1, $secondary-2, $secondary-3) !default;
+$gradient-light: linear-gradient(135deg, $gray-1, $gray-2, $gray-3) !default;
+$gradient-dark: linear-gradient(135deg, $gray-7, $gray-9, $black) !default;
+$gradient-success: linear-gradient(135deg, $green-3, $green-5, $green-6) !default;
+$gradient-info: linear-gradient(135deg, $blue-3, $blue-5, $blue-6) !default;
+$gradient-warning: linear-gradient(135deg, $yellow-3, $yellow-5, $yellow-6) !default;
+$gradient-error: linear-gradient(135deg, $red-3, $red-5, $red-6) !default;
+
+// Gradient theme colors for dark mode
+$gradient-warning-dark: linear-gradient(135deg, $yellow-10, $yellow-8, $yellow-9) !default;
+$gradient-error-dark: linear-gradient(135deg, $red-10, $red-7, $red-10) !default;
+
+// =============================================================================
+// Atomix Settings Override
+// =============================================================================
+
+@use "../../../../node_modules/@shohojdhara/atomix/src/styles/01-settings/settings.colors"
+  with (
+  // ── Raw Scale ──────────────────────────────────────────────────────────────
+  $primary-1: $primary-1,
+  $primary-2: $primary-2,
+  $primary-3: $primary-3,
+  $primary-4: $primary-4,
+  $primary-5: $primary-5,
+  $primary-6: $primary-6,
+  $primary-7: $primary-7,
+  $primary-8: $primary-8,
+  $primary-9: $primary-9,
+  $primary-10: $primary-10,
+
+  $red-1: $red-1,
+  $red-2: $red-2,
+  $red-3: $red-3,
+  $red-4: $red-4,
+  $red-5: $red-5,
+  $red-6: $red-6,
+  $red-7: $red-7,
+  $red-8: $red-8,
+  $red-9: $red-9,
+  $red-10: $red-10,
+
+  $green-1: $green-1,
+  $green-2: $green-2,
+  $green-3: $green-3,
+  $green-4: $green-4,
+  $green-5: $green-5,
+  $green-6: $green-6,
+  $green-7: $green-7,
+  $green-8: $green-8,
+  $green-9: $green-9,
+  $green-10: $green-10,
+
+  $yellow-1: $yellow-1,
+  $yellow-2: $yellow-2,
+  $yellow-3: $yellow-3,
+  $yellow-4: $yellow-4,
+  $yellow-5: $yellow-5,
+  $yellow-6: $yellow-6,
+  $yellow-7: $yellow-7,
+  $yellow-8: $yellow-8,
+  $yellow-9: $yellow-9,
+  $yellow-10: $yellow-10,
+
+  $blue-1: $blue-1,
+  $blue-2: $blue-2,
+  $blue-3: $blue-3,
+  $blue-4: $blue-4,
+  $blue-5: $blue-5,
+  $blue-6: $blue-6,
+  $blue-7: $blue-7,
+  $blue-8: $blue-8,
+  $blue-9: $blue-9,
+  $blue-10: $blue-10,
+
+  $gray-1: $gray-1,
+  $gray-2: $gray-2,
+  $gray-3: $gray-3,
+  $gray-4: $gray-4,
+  $gray-5: $gray-5,
+  $gray-6: $gray-6,
+  $gray-7: $gray-7,
+  $gray-8: $gray-8,
+  $gray-9: $gray-9,
+  $gray-10: $gray-10,
+
+  // Primitives Overlay
+  $overlay-1: $overlay-1,
+  $overlay-2: $overlay-2,
+  //Text colors emphasis
+  $primary-text: $primary-text,
+  $secondary-text: $secondary-text,
+  $tertiary-text: $tertiary-text,
+  $disabled-text: $disabled-text,
+  $invert-text: $invert-text,
+  $brand-text: $brand-text,
+  $error-text: $error-text,
+  $success-text: $success-text,
+  $warning-text: $warning-text,
+  $info-text: $info-text,
+  $light-text: $light-text,
+  $dark-text: $dark-text,
+
+  // Text colors dark emphasis
+  $primary-text-dark: $primary-text-dark,
+  $secondary-text-dark: $secondary-text-dark,
+  $tertiary-text-dark: $tertiary-text-dark,
+  $disabled-text-dark: $disabled-text-dark,
+  $invert-text-dark: $invert-text-dark,
+  $brand-text-dark: $brand-text-dark,
+  $error-text-dark: $error-text-dark,
+  $success-text-dark: $success-text-dark,
+  $warning-text-dark: $warning-text-dark,
+  $info-text-dark: $info-text-dark,
+  $light-text-dark: $light-text-dark,
+  $dark-text-dark: $dark-text-dark,
+
+  // Background colors subtle
+  $primary-bg: $primary-bg,
+  $secondary-bg: $secondary-bg,
+  $tertiary-bg: $tertiary-bg,
+  $invert-bg: $invert-bg,
+  $brand-bg: $brand-bg,
+  $error-bg: $error-bg,
+  $success-bg: $success-bg,
+  $warning-bg: $warning-bg,
+  $info-bg: $info-bg,
+  $light-bg: $light-bg,
+  $dark-bg: $dark-bg,
+
+  // Background colors dark subtle
+  $primary-bg-dark: $primary-bg-dark,
+  $secondary-bg-dark: $secondary-bg-dark,
+  $tertiary-bg-dark: $tertiary-bg-dark,
+  $invert-bg-dark: $invert-bg-dark,
+  $brand-bg-dark: $brand-bg-dark,
+  $error-bg-dark: $error-bg-dark,
+  $success-bg-dark: $success-bg-dark,
+  $warning-bg-dark: $warning-bg-dark,
+  $info-bg-dark: $info-bg-dark,
+  $light-bg-dark: $light-bg-dark,
+  $dark-bg-dark: $dark-bg-dark,
+
+  // Border color
+  $primary-border: $primary-border,
+  $secondary-border: $secondary-border,
+  $brand-border: $brand-border,
+  $error-border: $error-border,
+  $success-border: $success-border,
+  $warning-border: $warning-border,
+  $info-border: $info-border,
+  $light-border: $light-border,
+  $dark-border: $dark-border,
+
+  // Border color dark
+  $primary-border-dark: $primary-border-dark,
+  $secondary-border-dark: $secondary-border-dark,
+  $brand-border-dark: $brand-border-dark,
+  $error-border-dark: $error-border-dark,
+  $success-border-dark: $success-border-dark,
+  $warning-border-dark: $warning-border-dark,
+  $info-border-dark: $info-border-dark,
+  $light-border-dark: $light-border-dark,
+  $dark-border-dark: $dark-border-dark,
+
+  // theme colors
+  $primary: $primary,
+  $secondary: $secondary,
+  $light: $light,
+  $dark: $dark,
+  $success: $success,
+  $info: $info,
+  $warning: $warning,
+  $error: $error,
+
+  // Theme colors Dark
+  $primary-dark: $primary-dark,
+  $secondary-dark: $secondary-dark,
+  $light-dark: $light-dark,
+  $dark-dark: $dark-dark,
+  $success-dark: $success-dark,
+  $info-dark: $info-dark,
+  $warning-dark: $warning-dark,
+  $error-dark: $error-dark,
+
+  // Theme hover background
+  $primary-hover: $primary-hover,
+  $secondary-hover: $secondary-hover,
+  $light-hover: $light-hover,
+  $dark-hover: $dark-hover,
+  $success-hover: $success-hover,
+  $info-hover: $info-hover,
+  $warning-hover: $warning-hover,
+  $error-hover: $error-hover,
+
+  // Theme hover background for dark theme
+  $primary-hover-dark: $primary-hover-dark,
+  $secondary-hover-dark: $secondary-hover-dark,
+  $light-hover-dark: $light-hover-dark,
+  $dark-hover-dark: $dark-hover-dark,
+  $info-hover-dark: $info-hover-dark,
+  $success-hover-dark: $success-hover-dark,
+  $warning-hover-dark: $warning-hover-dark,
+  $error-hover-dark: $error-hover-dark,
+
+  //  Mischelleneous Colors
+  $color-contrast-dark: $color-contrast-dark,
+  $color-contrast-light: $color-contrast-light,
+
+  $body-color: $body-color,
+  $body-bg: $body-bg,
+  $headings-color: $headings-color,
+  $link-color: $link-color,
+  $link-decoration: $link-decoration,
+  $link-hover-color: $link-hover-color,
+  $link-hover-decoration: $link-hover-decoration,
+  $code-color: $code-color,
+  $mark-bg: $mark-bg,
+
+  // Form validation colors
+  $form-valid-color: $form-valid-color,
+  $form-valid-border-color: $form-valid-border-color,
+  $form-invalid-color: $form-invalid-color,
+  $form-invalid-border-color: $form-invalid-border-color,
+
+  $body-color-dark: $body-color-dark,
+  $body-bg-dark: $body-bg-dark,
+
+  // Dark mode colors
+  $headings-color-dark: $headings-color-dark,
+  $link-color-dark: $link-color-dark,
+  $link-hover-color-dark: $link-hover-color-dark,
+  $code-color-dark: $code-color-dark,
+  $border-color-translucent-dark: $border-color-translucent-dark,
+  
+  // Form validation dark mode colors
+  $form-valid-color-dark: $form-valid-color-dark,
+  $form-valid-border-color-dark: $form-valid-border-color-dark,
+  $form-invalid-color-dark: $form-invalid-color-dark,
+  $form-invalid-border-color-dark: $form-invalid-border-color-dark,
+
+  $focus-border-color: $focus-border-color,
+  $focus-border-color-dark: $focus-border-color-dark,
+
+  $component-active-color: $component-active-color,
+  $component-active-bg: $component-active-bg,
+
+  // Gradient theme colors for light mode
+  $gradient-primary: $gradient-primary,
+  $gradient-secondary: $gradient-secondary,
+  $gradient-light: $gradient-light,
+  $gradient-dark: $gradient-dark,
+  $gradient-success: $gradient-success,
+  $gradient-info: $gradient-info,
+  $gradient-warning: $gradient-warning,
+  $gradient-error: $gradient-error,
+  
+  // Gradient theme colors for dark mode
+  $gradient-warning-dark: $gradient-warning-dark,
+  $gradient-error-dark: $gradient-error-dark
+);

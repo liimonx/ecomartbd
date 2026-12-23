@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Ecomart storefront
 
-## Getting Started
+Next.js App Router, React, TypeScript and Atomix. Run commands from `store-web/`. Use the Node version in `.nvmrc` and npm 10.9.4, which satisfies Atomix 0.6.9's npm range.
 
-First, run the development server:
-
-```bash
+```sh
+nvm install
+nvm use
+npm install --global npm@10.9.4
+npm ci
+npx playwright install chromium
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [localhost:3000](http://localhost:3000). Set `NEXT_PUBLIC_API_URL=http://localhost:8000/api` in `.env.local` to override the API base with your own trusted backend. The shown URL is the default. Use the same hostname for both local apps. Use HTTPS for deployed environments. Public values are embedded at build time. Never put credentials there.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Start Laravel using the [backend setup](../store-api/README.md) and seed a fresh development catalog. Next.js reads navigation, category tiles, collections, products and recommendations from Laravel on each server render. Search, sorting, price ranges and pagination travel in the collection URL. The optional private `STORE_API_URL` includes `/api` and overrides anonymous server reads only. The sample catalog in `tests/catalog.ts` is used only by the isolated test server.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Login, registration, cart, contact, basic test checkout, order history and detail use the [Laravel session contract](docs/laravel-api.md). The shared session boundary restores identity and the server cart, including merged guest lines after login or registration. Open tabs recheck identity after sign-in and logout. The UI still needs quote review and pending payment handling. Keep the seeded USD settings and bKash disabled for this milestone.
 
-## Learn More
+## Contact form
 
-To learn more about Next.js, take a look at the following resources:
+The footer links to `/contact`. With the local database running, run `php artisan migrate` and `php artisan serve` from `../store-api`. Use `localhost` for both apps so Sanctum can establish a storefront session.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+The form posts to `/api/contact` with a CSRF token. An example request is shown below.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```json
+{"name":"Sam","email":"sam@example.test","subject":"Tea","message":"Which pack sizes are available?"}
+```
 
-## Deploy on Vercel
+Laravel saves the message in `contact_messages` and returns HTTP 201 with `{"data":{"received":true}}`. The form preserves input on errors, including invalid fields (422) and rate limiting (429). Messages stay in the database. Email forwarding and a staff inbox are not configured.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Checks
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run check` runs route type generation, TypeScript, lint, a webpack production build using the reserved API hostname `api.ecomart.test`, then Chromium tests. Leave ports 3196 and 3197 free for the catalog fixture server and Next.js. Use this command for a fresh checkout.
+- `npm test` reruns Playwright against that test build. The suite intercepts API requests, loads local images and writes responsive screenshots and failure traces under `test-results/`. Run `npm test -- --grep "Login"` to narrow the checks.
+- `npm run test:integration` builds Next.js with webpack for `http://localhost:18002/api`, starts the storefront on localhost port 3198, and starts Laravel after testing the offline state. Use the backend setup above with a disposable `ecomart_test` database, working PDO PostgreSQL access, installed Composer dependencies and a local application key. The test clears Laravel configuration cache, migrates and seeds the test database, checks catalog search, shared filters, history, live pack pricing and availability, temporarily renames a test product to verify refresh, reads a guest cart, checks registration and session continuity, merges two guest units with two account units, resolves the stock warning, switches accounts across two tabs and submits a contact message. Run separately from backend tests. No API calls are intercepted.
+- `npm run build` followed by `npm start` runs the production server with your configured API. **Rebuild before deployment** because verification builds embed test URLs.
+- CI runs the same checks on pushes and pull requests. Browser component coverage includes the real Atomix collection filter, forms, variant/cart action and navigation. The axe checks are scoped to the desktop header.
+
+Read the [frontend audit](docs/frontend-audit.md), [delivery plan](docs/frontend-plan.md) and [Phase 1 verification](docs/phase-1.md).

@@ -1,43 +1,92 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useState } from "react";
+import { MagnifyingGlass } from "@phosphor-icons/react";
 import { Navbar, Nav, NavItem, Button, Badge, Input, ColorModeToggle } from "@shohojdhara/atomix";
+import { useMutation } from "@/lib/useMutation";
 import { useCartStore } from "@/store/cartStore";
 
-export default function StorefrontNavbar() {
-  const items = useCartStore((s) => s.items);
-  const cartCount = items.reduce((sum, i) => sum + i.quantity, 0);
+import type { CollectionSummary } from "@/lib/types";
+import { useSearchParams } from "next/navigation";
+
+export default function StorefrontNavbar({ collections }: { collections: CollectionSummary[] }) {
+  const query = useSearchParams().get("q") ?? "";
+  const { user, logout, loading, loadError, bootstrap } = useCartStore();
+  const { pending, error, run } = useMutation();
+  const cartCount = useCartStore((state) =>
+    state.items.reduce((sum, item) => sum + item.quantity, 0)
+  );
+  const [open, setOpen] = useState(false);
+  const navbar = useRef<HTMLElement>(null);
+  const close = () => setOpen(false);
+
+  function handleToggle(expanded: boolean) {
+    setOpen(expanded);
+    if (!expanded && navbar.current?.contains(document.activeElement)) {
+      navbar.current.querySelector<HTMLButtonElement>("button[aria-controls]")?.focus();
+    }
+  }
 
   return (
-    <Navbar brand={<Link href="/">Ecomart</Link>} collapsible>
+    <Navbar
+      ref={navbar}
+      className="store-nav"
+      aria-label="Store"
+      brand={<Link href="/" onClick={close}>Ecomart</Link>}
+      collapsible
+      expanded={open}
+      onToggle={handleToggle}
+      position="fixed"
+      glass
+    >
       <Nav>
-        <NavItem href="/collections/all" linkComponent={Link}>Shop</NavItem>
-        <NavItem href="/collections/best-sellers" linkComponent={Link}>Best Sellers</NavItem>
-        <NavItem href="/collections/featured" linkComponent={Link}>Featured</NavItem>
-        <NavItem href="/collections/new" linkComponent={Link}>New Arrivals</NavItem>
-        <NavItem href="/collections/sale" linkComponent={Link}>Sale</NavItem>
+        {collections.map(({ slug, name }) => (
+          <NavItem key={slug} href={`/collections/${slug}`} linkComponent={Link} onClick={close}>
+            {slug === "all" ? "Shop" : name}
+          </NavItem>
+        ))}
       </Nav>
-      <Nav alignment="end">
-        <NavItem>
+      <div className="store-actions u-flex u-items-center u-gap-2">
+        <form action="/collections/all" role="search" onSubmit={close}>
           <Input
+            key={query}
+            name="q"
+            type="search"
+            defaultValue={query}
+            maxLength={100}
+            aria-label="Search products"
             placeholder="Search products…"
-            prefixIcon={<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 256 256" fill="currentColor"><path d="M229.66,218.34l-50.07-50.07a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.31ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></svg>}
+            prefixIcon={<MagnifyingGlass size={16} aria-hidden />}
             size="sm"
             style={{ width: 200 }}
           />
-        </NavItem>
-        <NavItem href="/register" linkComponent={Link}>Login</NavItem>
-        <NavItem><ColorModeToggle /></NavItem>
+        </form>
+        {user ? (
+          <>
+            <Link href="/orders" onClick={close}>Orders</Link>
+            <Button variant="ghost" disabled={pending} onClick={() => run(async () => {
+              await logout();
+              close();
+            })}>Logout</Button>
+            {error && <span role="alert">{error}</span>}
+          </>
+        ) : <Nav alignment="end">
+          <NavItem href="/login" linkComponent={Link} onClick={close}>Login</NavItem>
+        </Nav>}
+        {loadError && <Button variant="ghost" onClick={() => bootstrap()}>Retry session</Button>}
+        <ColorModeToggle />
         <Button
           as={Link}
           href="/cart"
+          onClick={close}
           variant="ghost"
           iconName="ShoppingCart"
           iconOnly
-          aria-label="Cart"
+          aria-label={loading || loadError ? "Cart" : `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}`}
         />
-        {cartCount > 0 && <Badge label={String(cartCount)} variant="primary" />}
-      </Nav>
+        {!loading && !loadError && cartCount > 0 && <Badge label={cartCount > 99 ? "99+" : String(cartCount)} variant="primary" />}
+      </div>
     </Navbar>
   );
 }

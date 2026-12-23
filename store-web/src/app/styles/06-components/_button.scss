@@ -1,0 +1,26 @@
+.c-btn {
+  &--secondary {
+    --atomix-btn-color: var(--atomix-primary-text-emphasis);
+    --atomix-btn-hover-color: var(--atomix-primary-text-emphasis);
+    --atomix-btn-active-color: var(--atomix-primary-text-emphasis);
+  }
+
+  &--icon {
+    aspect-ratio: 1;
+    padding-inline: var(--atomix-btn-padding-y);
+  }
+
+  &--selected {
+    outline: var(--atomix-focus-ring-width) solid var(--atomix-brand-text-emphasis);
+    outline-offset: var(--atomix-focus-ring-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &:hover,
+    &:active {
+      transition: none;
+      transform: none;
+    }
+  }
+}

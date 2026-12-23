@@ -1,0 +1,11 @@
+/**
+ * Progress Component Additive Polish
+ * =============================================================================
+ *
+ * Imports the progress configurations from settings and adds optional subtle
+ * styling/transition classes if needed.
+ *
+ * @see https://atomix.design/docs/components/progress
+ */
+
+@use "../01-settings/progress" as prg;

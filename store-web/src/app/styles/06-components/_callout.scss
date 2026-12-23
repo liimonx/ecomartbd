@@ -1,0 +1,52 @@
+/**
+ * Callout Component Additive Polish
+ * =============================================================================
+ *
+ * Applies additional visual polish (title alignment tracking adjustments, body lineheight,
+ * secondary metadata layout, and toast animations) to the core Atomix Callout component.
+ *
+ * @see https://atomix.design/docs/components/callout
+ */
+
+@use "../01-settings/tokens" as tok;
+@use "../01-settings/callout" as co;
+
+// =============================================================================
+// Additive Polish
+// =============================================================================
+.c-callout {
+  // Title + icon row — tighter alignment
+  &__title {
+    line-height: 1.3;
+    letter-spacing: -0.005em;
+  }
+
+  // Body text — comfortable reading lineheight
+  &__text {
+    line-height: 1.6;
+    margin-top: 4px;
+  }
+
+  // Timestamp / metadata slots
+  &__meta {
+    font-size: 0.75rem;
+    color: var(--atomix-tertiary-text-emphasis);
+    margin-top: 6px;
+  }
+
+  // Toast — entrance slide
+  &--toast {
+    animation: callout-in tok.$transition-duration tok.$easing-out both;
+  }
+}
+
+@keyframes callout-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

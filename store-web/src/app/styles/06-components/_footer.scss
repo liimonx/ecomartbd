@@ -1,0 +1,48 @@
+.c-footer--primary {
+  --atomix-footer-bg: var(--atomix-secondary-bg-subtle);
+  --atomix-footer-border-color: var(--atomix-tertiary-bg-subtle);
+
+  .c-footer__brand-name h3 {
+    color: var(--atomix-brand-text-emphasis);
+  }
+
+  .c-footer__brand-description,
+  .c-footer__copyright {
+    color: var(--atomix-secondary-text-emphasis);
+  }
+
+  .c-footer__brand-description {
+    max-width: 38ch;
+    line-height: 1.6;
+  }
+
+  .c-footer__section-title {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .c-footer__link {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+
+    &:hover {
+      color: var(--atomix-brand-text-emphasis);
+    }
+  }
+
+  .c-footer__social-link {
+    color: var(--atomix-brand-text-emphasis);
+    background-color: var(--atomix-primary-bg-subtle);
+    margin-inline-end: var(--atomix-spacing-2);
+
+    &:hover {
+      color: var(--atomix-light-text-emphasis);
+      background-color: var(--atomix-primary);
+    }
+  }
+
+  .c-footer__bottom {
+    flex-wrap: wrap;
+    gap: var(--atomix-spacing-4);
+  }
+}

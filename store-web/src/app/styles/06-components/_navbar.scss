@@ -1,0 +1,50 @@
+.store-nav {
+  width: 100vw;
+  --atomix-navbar-box-shadow: var(--atomix-box-shadow-xs);
+
+  .c-navbar__brand {
+    letter-spacing: -0.02em;
+  }
+
+  .c-navbar__toggler:hover {
+    background-color: var(--atomix-brand-bg-subtle);
+  }
+}
+
+.store-actions {
+  margin-inline-start: auto;
+}
+
+// Match Atomix’s desktop display overrides until all five links fit.
+@media (768px <= width < 68rem) {
+  .store-nav.c-navbar--collapsible .c-navbar__toggler {
+    display: flex !important;
+    margin-inline-start: auto;
+  }
+
+  .store-nav.c-navbar--collapsible .c-navbar__collapse {
+    display: none !important;
+    width: 100%;
+  }
+
+  .store-nav.c-navbar--collapsible .c-navbar__collapse.is-expanded {
+    display: block !important;
+    padding-top: var(--atomix-navbar-collapse-padding-top);
+  }
+
+  .store-nav .c-nav {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (width < 68rem) {
+  .store-nav .store-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .store-actions .c-nav--end {
+    margin-inline-start: 0;
+  }
+}

@@ -1,0 +1,73 @@
+.card,
+.help,
+.photo {
+  padding: clamp(1rem, 2.5vw, 2rem);
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  font: 400 clamp(1.65rem, 3vw, 2.1rem)/1.15 Georgia, serif;
+  letter-spacing: -0.04em;
+  color: inherit;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.help,
+.photo {
+  border-radius: 1.25rem;
+  background: var(--atomix-brand-bg-subtle);
+  color: var(--atomix-brand-text-emphasis);
+}
+
+.photo {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff9eb;
+  background: #102f20;
+}
+
+.photo img,
+.photo::after {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.photo::after {
+  content: "";
+  background: linear-gradient(100deg, #0b2117ee, #0b2117b8 60%, #0b211730);
+  z-index: -1;
+}
+
+.photo p {
+  max-width: 15rem;
+}
+
+@media (width < 480px) {
+  .line {
+    flex-wrap: wrap;
+  }
+
+  .line > div {
+    flex-basis: 50%;
+  }
+
+  .line > strong {
+    margin-inline-start: 4.625rem;
+  }
+}
+
+.status:global(.c-badge) {
+  --atomix-tag-font-size: 0.8125rem;
+  --atomix-tag-padding-x: 0.75rem;
+  --atomix-tag-padding-y: 0.375rem;
+}

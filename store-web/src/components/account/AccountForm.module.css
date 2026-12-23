@@ -1,0 +1,89 @@
+.page {
+  padding-top: 4.5rem;
+  background: color-mix(in srgb, var(--atomix-body-bg) 93%, #eba02a);
+}
+
+.panel {
+  display: grid;
+  grid-template-columns: 46% 1fr;
+  max-width: 64rem;
+  margin-inline: auto;
+  overflow: hidden;
+  border: 1px solid var(--atomix-border-color);
+  border-radius: 1.75rem;
+  background: var(--atomix-body-bg);
+}
+
+.photo {
+  position: relative;
+  background: #153f2a;
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+.content {
+  min-width: 0;
+  padding: clamp(2rem, 4vw, 3.75rem) clamp(2rem, 5vw, 4.5rem);
+}
+
+.brand {
+  letter-spacing: 0.16em;
+}
+
+.content h1 {
+  font: 400 clamp(2.5rem, 4.4vw, 3.6rem)/1.1 Georgia, serif;
+  letter-spacing: -0.05em;
+}
+
+.content em {
+  color: var(--atomix-brand-text-emphasis);
+}
+
+.content a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.password {
+  position: relative;
+}
+
+.password input {
+  padding-inline-end: 3rem;
+}
+
+.password .reveal {
+  position: absolute;
+  inset-inline-end: 0.25rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--atomix-secondary-text-emphasis);
+}
+
+@media (width < 768px) {
+  .page .section {
+    padding-block: 1.5rem;
+  }
+
+  .panel {
+    grid-template-columns: 1fr;
+    max-width: 30rem;
+  }
+
+  .photo {
+    height: clamp(6rem, 25vw, 9rem);
+  }
+
+  .content {
+    padding: 1.5rem clamp(1rem, 6vw, 2rem);
+  }
+
+  .content h1 {
+    font-size: clamp(2rem, 9vw, 2.5rem);
+  }
+}

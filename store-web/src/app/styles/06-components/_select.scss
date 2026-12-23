@@ -1,0 +1,21 @@
+.c-select {
+  --atomix-select-font-size: var(--atomix-body-font-size);
+  --atomix-select-placeholder-color: var(--atomix-secondary-text-emphasis);
+  --atomix-select-border-color-hover: var(--atomix-focus-border-color);
+  --atomix-select-item-bg-hover: var(--atomix-brand-bg-subtle);
+  --atomix-select-panel-box-shadow: var(--atomix-box-shadow);
+  --atomix-select-item-padding-y: var(--atomix-spacing-3);
+
+  // Keep the options above the relatively positioned price checkboxes.
+  &__body {
+    z-index: 1;
+  }
+
+  &__item.is-focused {
+    background-color: var(--atomix-select-item-bg-hover);
+  }
+
+  &.is-open {
+    --atomix-select-border-color: var(--atomix-focus-border-color);
+  }
+}

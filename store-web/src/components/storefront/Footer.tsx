@@ -1,27 +1,31 @@
 "use client";
 
+import type { CollectionSummary } from "@/lib/types";
+import { useCartStore } from "@/store/cartStore";
 import Link from "next/link";
 import { Footer, FooterSection, FooterLink, FooterSocialLink } from "@shohojdhara/atomix";
 
-export default function StorefrontFooter() {
+export default function StorefrontFooter({ collections }: { collections: CollectionSummary[] }) {
+  const user = useCartStore(state => state.user);
   return (
     <Footer
       brand="Ecomart"
-      brandDescription="Your one-stop eco-friendly marketplace."
+      brandDescription="Tea, snacks and everyday ingredients for your kitchen."
       copyright={`© ${new Date().getFullYear()} Ecomart. All rights reserved.`}
       layout="columns"
     >
       <FooterSection title="Shop">
-        <FooterLink href="/collections/all" linkComponent={Link}>All Products</FooterLink>
-        <FooterLink href="/collections/best-sellers" linkComponent={Link}>Best Sellers</FooterLink>
-        <FooterLink href="/collections/featured" linkComponent={Link}>Featured</FooterLink>
-        <FooterLink href="/collections/new" linkComponent={Link}>New Arrivals</FooterLink>
-        <FooterLink href="/collections/sale" linkComponent={Link}>Sale</FooterLink>
+        {collections.map(({ slug, name }) => (
+          <FooterLink key={slug} href={`/collections/${slug}`} linkComponent={Link}>{name}</FooterLink>
+        ))}
       </FooterSection>
 
       <FooterSection title="Account">
+        {!user && <>
         <FooterLink href="/login" linkComponent={Link}>Login</FooterLink>
         <FooterLink href="/register" linkComponent={Link}>Register</FooterLink>
+        </>}
+        <FooterLink href="/orders" linkComponent={Link}>My Orders</FooterLink>
         <FooterLink href="/cart" linkComponent={Link}>Cart</FooterLink>
       </FooterSection>
 

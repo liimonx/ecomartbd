@@ -1,0 +1,56 @@
+/**
+ * Popover Component Additive Polish
+ * =============================================================================
+ *
+ * Applies additional visual polish (spring entrance transition on contents,
+ * borders, headers with separators, and body text heights) to the core
+ * Atomix Popover component.
+ *
+ * @see https://atomix.design/docs/components/popover
+ */
+
+@use "../01-settings/tokens" as tok;
+@use "../01-settings/popover" as po;
+
+// =============================================================================
+// Additive Polish
+// =============================================================================
+.c-popover {
+  // Content wrapper — entrance animation
+  &__content,
+  &__panel {
+    animation: popover-in tok.$transition-duration-fast tok.$easing-out both;
+    border: 1px solid var(--atomix-border-color);
+  }
+
+  // Title / header
+  &__title,
+  &__header {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    letter-spacing: -0.005em;
+    color: var(--atomix-body-color);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--atomix-border-color);
+    margin-bottom: 10px;
+  }
+
+  // Body text
+  &__body,
+  &__text {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--atomix-secondary-text-emphasis);
+  }
+}
+
+@keyframes popover-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

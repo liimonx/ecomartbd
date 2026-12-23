@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+base="$PWD/.local"
+data="$base/data"
+socket="$base/socket"
+port=55432
+export PATH="$base/postgres/bin:$PATH"
+umask 077
+
+case "${1:-}" in
+  init)
+    mkdir -p "$socket"
+    if [[ ! -f "$data/PG_VERSION" ]]; then
+      initdb -D "$data" -U postgres --locale=C -E UTF8 --auth-host=reject --auth-local=trust
+    fi
+    "$PWD/bin/local-db" start
+    DB_HOST="$socket" DB_PORT="$port" php -r '
+      $pdo = new PDO("pgsql:host=".getenv("DB_HOST").";port=".getenv("DB_PORT").";dbname=postgres", "postgres");
+      foreach (["ecomart", "ecomart_test"] as $name) {
+          if (!$pdo->query("SELECT 1 FROM pg_database WHERE datname = ".$pdo->quote($name))->fetchColumn()) {
+              $pdo->exec("CREATE DATABASE ".$name);
+          }
+      }
+    '
+    printf 'Set these in store-api/.env:\nDB_HOST="%s"\nDB_PORT=%s\nDB_USERNAME=postgres\nDB_DATABASE=ecomart\n' "$socket" "$port"
+    ;;
+  start)
+    pg_ctl -D "$data" status >/dev/null 2>&1 || pg_ctl -D "$data" -l "$base/postgres.log" -o "-h '' -k '$socket' -p $port" start
+    ;;
+  stop) pg_ctl -D "$data" stop -m fast ;;
+  status) pg_ctl -D "$data" status ;;
+  *) echo "Usage: bin/local-db {init|start|stop|status}" >&2; exit 2 ;;
+esac

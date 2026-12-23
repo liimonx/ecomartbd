@@ -1,0 +1,10 @@
+.c-nav__link {
+  border-radius: var(--atomix-border-radius-lg);
+
+  &:hover,
+  &.is-active,
+  &[aria-current="page"] {
+    color: var(--atomix-brand-text-emphasis);
+    background-color: var(--atomix-brand-bg-subtle);
+  }
+}

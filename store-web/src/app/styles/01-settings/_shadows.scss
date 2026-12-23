@@ -1,0 +1,27 @@
+/**
+ * Shadow Variable Overrides
+ * =============================================================================
+ *
+ * Premium, layered shadow system tuned for both light and dark modes.
+ *
+ * Design philosophy:
+ *   - Light mode: cool-grey tinted shadows for subtle, natural depth
+ *   - Dark mode: deeply saturated, warm-dark shadows for rich elevation
+ *   - Each level adds both spread and softness — avoids the "cut-out" look
+ *   - Inset shadow mimics inner bevel for interactive pressed states
+ *
+ * @see https://atomix.design/docs/design-tokens/shadows
+ */
+
+@use "./tokens" as tok;
+
+@use "../../../../node_modules/@shohojdhara/atomix/src/styles/01-settings/settings.box-shadow"
+  with (
+  $box-shadow:       tok.$box-shadow,
+  $box-shadow-xs:    tok.$box-shadow-xs,
+  $box-shadow-sm:    tok.$box-shadow-sm,
+  $box-shadow-md:    tok.$box-shadow-md,
+  $box-shadow-lg:    tok.$box-shadow-lg,
+  $box-shadow-xl:    tok.$box-shadow-xl,
+  $box-shadow-inset: tok.$box-shadow-inset
+);

@@ -1,0 +1,147 @@
+.page {
+  background: color-mix(in srgb, var(--atomix-body-bg) 93%, #eba02a);
+}
+
+.page .container {
+  max-width: 73rem;
+  margin-inline: auto;
+  padding-top: 3rem;
+}
+
+.page h1,
+.delivery h2,
+.banner h2 {
+  font-family: Georgia, serif;
+  line-height: 1.12;
+  letter-spacing: -0.045em;
+  font-weight: 400;
+}
+
+.page h1 {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+}
+
+.delivery h2,
+.banner h2 {
+  font-size: clamp(1.7rem, 3vw, 2.15rem);
+}
+
+.page .inset {
+  padding: clamp(1rem, 2.3vw, 2rem);
+}
+
+.page .summary {
+  padding: 0;
+  overflow: hidden;
+}
+
+.banner {
+  position: relative;
+  isolation: isolate;
+  background: #102f20;
+  padding: 2rem clamp(1rem, 2.3vw, 2rem);
+}
+
+.banner img {
+  object-fit: cover;
+  z-index: -2;
+}
+
+.banner::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(95deg, #0b2117dc, #0b211787 65%, transparent);
+}
+
+.banner h2 {
+  color: #fff9eb;
+}
+
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  align-items: center;
+  overflow-wrap: anywhere;
+  gap: 1rem;
+}
+
+.line + .line {
+  border-top: 1px solid var(--atomix-border-color);
+  margin-top: 1.5rem;
+  padding-top: 1.5rem;
+}
+
+.line button:disabled {
+  border-color: transparent;
+}
+
+.line output {
+  min-width: 1.2rem;
+  text-align: center;
+}
+
+.delivery {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.line a {
+  color: inherit;
+}
+
+.line a:hover {
+  text-decoration: underline;
+}
+
+.product {
+  width: clamp(4rem, 7vw, 5.5rem);
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 1rem;
+}
+
+.empty {
+  display: grid;
+  grid-template-columns: 40% 1fr;
+  background: var(--atomix-body-bg);
+  border: 1px solid var(--atomix-border-color);
+  border-radius: 1.5rem;
+  overflow: hidden;
+}
+
+.emptyPhoto {
+  position: relative;
+}
+
+.emptyPhoto img {
+  object-fit: cover;
+}
+
+.notice {
+  padding: clamp(2rem, 6vw, 5rem) 1rem;
+}
+
+@media (width < 768px) {
+  .page .container {
+    padding-top: 2rem;
+  }
+
+  .empty {
+    grid-template-columns: 1fr;
+  }
+
+  .emptyPhoto {
+    height: 9rem;
+  }
+
+  .line {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .banner {
+    padding-block: 1.5rem;
+  }
+}

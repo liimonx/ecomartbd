@@ -1,0 +1,49 @@
+/**
+ * Pagination Component Additive Polish
+ * =============================================================================
+ *
+ * Adds press scaling micro-interactions, focus rings, and active state shadows to
+ * the compiled pagination buttons.
+ *
+ * @see https://atomix.design/docs/components/pagination
+ */
+
+@use "../01-settings/tokens" as tok;
+@use "../01-settings/pagination" as p;
+
+// =============================================================================
+// Additive Polish
+// =============================================================================
+.c-pagination {
+  // Page item
+  &__item {
+    transition:
+      background-color tok.$transition-duration-fast tok.$easing,
+      color tok.$transition-duration-fast tok.$easing,
+      transform 0.1s tok.$easing;
+
+    // Active — brand filled
+    &.is-active {
+      font-weight: 700;
+      box-shadow: tok.$box-shadow-sm;
+    }
+
+    // Press feedback
+    &:not(.is-active):not(.is-disabled):active {
+      transform: scale(0.92);
+    }
+
+    // Focus ring
+    &:focus-visible {
+      outline: 2px solid var(--atomix-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  // Prev/next arrows — slightly larger icon
+  &__prev,
+  &__next {
+    font-size: 1.1em;
+    font-weight: 700;
+  }
+}

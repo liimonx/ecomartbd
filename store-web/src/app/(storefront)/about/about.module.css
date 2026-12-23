@@ -1,0 +1,135 @@
+.page {
+  padding-top: 4.5rem;
+  background: var(--atomix-body-bg);
+}
+
+.page .hero {
+  background: color-mix(in srgb, var(--atomix-body-bg) 93%, #eba02a);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 7%;
+}
+
+.page :is(h1, h2, h3) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+  color: var(--atomix-body-color);
+}
+
+.page h1 {
+  font-size: clamp(2.65rem, 5.6vw, 5rem);
+  margin: 1.25rem 0;
+}
+
+.page h1 em,
+.page .label {
+  color: var(--atomix-brand-text-emphasis);
+}
+
+.page .label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.17em;
+  margin: 0;
+}
+
+.label::before,
+.shelves .label::after {
+  content: "";
+  width: 2.5rem;
+  height: 2px;
+  background: #c47a12;
+}
+
+.intro {
+  max-width: 29rem;
+  font-size: clamp(1rem, 1.4vw, 1.15rem);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.photo {
+  position: relative;
+  aspect-ratio: 1.12;
+}
+
+.photo img {
+  object-fit: cover;
+  object-position: right;
+  border-radius: 2rem;
+}
+
+.seal {
+  position: absolute;
+  bottom: 7%;
+  left: -10%;
+  width: 22%;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  background: #ffdb91;
+  color: #153f2a;
+  border-radius: 50%;
+  transform: rotate(-12deg);
+  box-shadow: 0 4px 16px #102f2026;
+}
+
+.seal svg:first-child {
+  position: absolute;
+  width: 100%;
+  font: bold 12px sans-serif;
+  letter-spacing: 3px;
+}
+
+.page h2 {
+  margin: 1rem 0 2.5rem;
+  font-size: clamp(2.2rem, 4vw, 3.6rem);
+}
+
+.ingredient {
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+  border-radius: 1.25rem;
+}
+
+.page h3 {
+  margin: 1.4rem 0 0.75rem;
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+}
+
+@media (width < 768px) {
+  .split {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .page h1 {
+    font-size: min(11.8vw, 4.5rem);
+  }
+
+  .seal {
+    left: 5%;
+    bottom: -5%;
+  }
+}
+
+.split,
+.shelves {
+  width: min(100%, 76rem);
+  margin-inline: auto;
+}
+
+.page .ingredient {
+  aspect-ratio: 1.5;
+}

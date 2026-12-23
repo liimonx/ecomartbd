@@ -1,0 +1,57 @@
+name: Backend
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: store-api
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ecomart_ci
+          POSTGRES_DB: ecomart_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_PASSWORD: ecomart_ci
+      DB_DATABASE: ecomart_test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - run: composer install --no-interaction --prefer-dist --no-progress
+      - run: cp .env.example .env && php artisan key:generate
+      - run: vendor/bin/pint --test
+      - run: php artisan route:list
+      - run: php artisan test
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: store-web/.nvmrc
+          cache: npm
+          cache-dependency-path: store-web/package-lock.json
+      - working-directory: store-web
+        run: |
+          npm install --global npm@10.9.4
+          npm ci --ignore-scripts
+          npx playwright install --with-deps chromium
+      - run: bash tests/Browser/run.sh
+      - name: Verify Next.js and Laravel together
+        working-directory: store-web
+        run: npm run test:integration

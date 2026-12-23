@@ -1,0 +1,93 @@
+.page {
+  padding-top: 4.5rem;
+}
+
+.page .hero {
+  background: color-mix(in srgb, var(--atomix-body-bg) 93%, #eba02a);
+}
+
+.icon {
+  width: 4rem;
+  aspect-ratio: 1;
+}
+
+.page h1,
+.article h2 {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.1;
+}
+
+.page h1 {
+  font-size: clamp(2.6rem, 6vw, 5rem);
+}
+
+.summary {
+  max-width: 36rem;
+  text-wrap: balance;
+}
+
+.content {
+  max-width: 69rem;
+  margin-inline: auto;
+}
+
+.sidebar h2 {
+  letter-spacing: 0.14em;
+}
+
+.sidebar ol {
+  list-style: none;
+  padding-inline-start: 0;
+}
+
+.sidebar a {
+  color: var(--atomix-body-color);
+  text-decoration: none;
+  min-height: 1.65rem;
+}
+
+.sidebar a:is(:hover, :focus-visible),
+.article a:last-child {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.article {
+  line-height: 1.75;
+}
+
+.article h2 {
+  font-size: clamp(1.85rem, 3vw, 2.3rem);
+  scroll-margin-top: 6rem;
+}
+
+.article section {
+  padding-bottom: 2rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--atomix-border-color);
+}
+
+.article p + p {
+  padding-top: 0.8rem;
+}
+
+@media (width >= 1024px) {
+  .sidebar {
+    position: sticky;
+    top: 6rem;
+    align-self: flex-start;
+  }
+
+  .article {
+    padding-inline-start: 3rem;
+  }
+}
+
+@media print {
+  .sidebar,
+  .article > div {
+    display: none;
+  }
+}

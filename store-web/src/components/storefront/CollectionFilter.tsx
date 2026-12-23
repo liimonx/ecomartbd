@@ -1,5 +1,6 @@
 "use client";
 
+import type { Filters } from "@/lib/catalogFilters";
 import { Select, Checkbox } from "@shohojdhara/atomix";
 
 const SORT_OPTIONS = [
@@ -10,16 +11,16 @@ const SORT_OPTIONS = [
 ];
 
 const PRICE_RANGES = [
-  { value: "0-50", label: "Under $50" },
-  { value: "50-100", label: "$50 – $100" },
-  { value: "100-200", label: "$100 – $200" },
-  { value: "200+", label: "Over $200" },
+  { value: "0-4", label: "Under $4" },
+  { value: "4-6", label: "$4 – $6" },
+  { value: "6-8", label: "$6 – $8" },
+  { value: "8+", label: "$8 and up" },
 ];
 
 interface CollectionFilterProps {
   sort: string;
   priceRanges: string[];
-  onSortChange: (val: string) => void;
+  onSortChange: (val: Filters["sort"]) => void;
   onPriceChange: (val: string, checked: boolean) => void;
 }
 
@@ -35,9 +36,10 @@ export default function CollectionFilter({
         <p className="u-font-semibold u-mb-2">Sort By</p>
         <Select
           id="sort"
+          className="u-w-100"
           options={SORT_OPTIONS}
           value={sort}
-          onChange={(e) => onSortChange(e.target.value as string)}
+          onChange={(e) => onSortChange(e.target.value as Filters["sort"])}
         />
       </div>
       <div>

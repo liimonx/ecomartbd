@@ -1,0 +1,22 @@
+.c-accordion {
+  --atomix-accordion-header-font-size: var(--atomix-body-font-size);
+  --atomix-accordion-header-padding-y: var(--atomix-spacing-5);
+  --atomix-accordion-body-color: var(--atomix-secondary-text-emphasis);
+  --atomix-accordion-header-bg-hover: var(--atomix-brand-bg-subtle);
+  --atomix-accordion-focus-border-color: var(--atomix-focus-border-color);
+
+  &.is-open {
+    --atomix-accordion-icon-color: var(--atomix-brand-text-emphasis);
+    --atomix-accordion-header-color: var(--atomix-brand-text-emphasis);
+  }
+
+  &__body {
+    line-height: 1.6;
+    padding-block-end: var(--atomix-spacing-5);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    --atomix-accordion-transition: none;
+    --atomix-accordion-panel-transition: none;
+  }
+}

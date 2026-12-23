@@ -1,0 +1,34 @@
+.pantry-hero {
+  --atomix-hero-title-color: var(--atomix-light-text-emphasis);
+  --atomix-hero-subtitle-color: var(--atomix-light-text-emphasis);
+  --atomix-hero-text-color: var(--atomix-light-text-emphasis);
+  --atomix-hero-bg: var(--atomix-primary-9);
+
+  .c-hero__container {
+    padding-inline-start: clamp(var(--atomix-spacing-4), 4vw, 3rem);
+  }
+
+  .c-hero__subtitle {
+    max-width: 44ch;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .c-hero__title {
+    font-size: min(clamp(2.25rem, 5vw, 4rem), var(--atomix-hero-title-font-size));
+    letter-spacing: -0.03em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .c-hero__actions {
+    flex-wrap: wrap;
+  }
+
+  @media (width < 62rem) {
+    .c-hero__bg-image {
+      object-position: 70% center;
+      filter: brightness(0.45);
+    }
+  }
+}

@@ -1,0 +1,152 @@
+/**
+ * Data Table Component Additive Polish
+ * =============================================================================
+ *
+ * Applies additional visual polish (card-like container borders, header uppercase tracking,
+ * selected row brand highlighting, column resize interaction styling, and search input states)
+ * to the core Atomix Data Table component.
+ *
+ * @see https://atomix.design/docs/components/data-table
+ */
+
+@use "../01-settings/tokens" as tok;
+@use "../01-settings/data-table" as dt;
+
+// =============================================================================
+// Additive Polish
+// =============================================================================
+
+// Container — card-like shell
+.c-data-table-container {
+  border-radius: 0.875rem;
+  border: 1px solid var(--atomix-border-color);
+  overflow: hidden;
+  box-shadow: tok.$box-shadow-xs;
+}
+
+// Scrollable wrapper
+.c-data-table-wrapper {
+  border-radius: inherit;
+}
+
+.c-data-table {
+  // ── Header row — sticky toolbar-like treatment ──
+  &__header-cell {
+    font-size: 0.75rem; // 12px — crisp column label
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--atomix-border-color); // stronger header rule
+    color: var(--atomix-secondary-text-emphasis);
+    white-space: nowrap;
+
+    // Sortable — brand hover
+    &--sortable:hover {
+      color: var(--atomix-body-color);
+      background-color: var(--atomix-secondary-bg-subtle);
+    }
+
+    // Drag-over indicator
+    &--drag-over {
+      border-left: 2px solid var(--atomix-primary);
+    }
+  }
+
+  // ── Body cells — consistent row height ──
+  &__cell {
+    font-size: 0.8125rem; // 13px
+    vertical-align: middle;
+    border-bottom: 1px solid var(--atomix-border-color);
+  }
+
+  // ── Row hover + selected states ──
+  &__row {
+    transition: background-color tok.$transition-duration tok.$easing;
+
+    &:last-child &__cell,
+    &:last-child td {
+      border-bottom: none; // no orphan border on last row
+    }
+
+    &--selected {
+      background-color: rgba(var(--atomix-primary-rgb), 0.07) !important;
+
+      td,
+      .c-data-table__cell {
+        border-bottom-color: rgba(var(--atomix-primary-rgb), 0.15);
+      }
+    }
+  }
+
+  // ── Column resize handle — brand on hover ──
+  &__resize-handle {
+    width: 3px;
+    border-radius: 2px;
+    transition: background-color 0.14s ease;
+
+    &:hover {
+      background-color: var(--atomix-primary);
+      opacity: 0.7;
+    }
+  }
+
+  // ── Sort icon — smooth transition ──
+  &__sort-icon {
+    transition: color tok.$transition-duration-fast tok.$easing;
+    margin-left: 6px;
+  }
+
+  // ── Column filter input ──
+  &__column-filter {
+    border-radius: 0.375rem;
+    font-size: 0.8125rem;
+    border-color: var(--atomix-border-color);
+    background-color: var(--atomix-primary-bg-subtle);
+    transition: border-color tok.$transition-duration tok.$easing;
+
+    &:focus {
+      outline: none;
+      border-color: var(--atomix-primary);
+      box-shadow: 0 0 0 3px rgba(var(--atomix-primary-rgb), 0.14);
+    }
+  }
+
+  // ── Empty / loading states ──
+  &__empty-cell,
+  &__loading-cell {
+    padding: 3rem 1rem;
+    color: var(--atomix-tertiary-text-emphasis);
+    font-size: 0.875rem;
+  }
+}
+
+// Toolbar — clean spacing
+.c-data-table-toolbar {
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--atomix-border-color);
+  background-color: var(--atomix-secondary-bg-subtle);
+  margin-bottom: 0;
+  gap: 0.75rem;
+}
+
+// Search input
+.c-data-table-search {
+  &__input {
+    width: 220px;
+    transition:
+      border-color tok.$transition-duration-fast tok.$easing,
+      box-shadow tok.$transition-duration-fast tok.$easing;
+
+    &:focus {
+      border-color: var(--atomix-primary);
+      box-shadow: 0 0 0 3px rgba(var(--atomix-primary-rgb), 0.14);
+    }
+  }
+}
+
+// Pagination zone
+.c-data-table__pagination-container {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--atomix-border-color);
+  background-color: var(--atomix-secondary-bg-subtle);
+  margin-top: 0;
+}

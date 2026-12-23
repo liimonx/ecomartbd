@@ -1,0 +1,8 @@
+.c-input:not(.c-input--sm, .c-input--lg) {
+  --atomix-input-font-size: var(--atomix-body-font-size);
+  min-height: 2.75rem;
+}
+
+.c-input:is(.is-invalid, [aria-invalid="true"]) {
+  --atomix-input-border-color: var(--atomix-error-text-emphasis);
+}

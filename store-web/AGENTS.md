@@ -2,11 +2,11 @@
 
 Build a full-featured e-commerce platform. Customers should be able to discover products, choose an available variant, manage a cart, check out and track their orders. Store operators need tools to manage the catalog, inventory and fulfillment.
 
-This guide lives in `store-web/`. Frontend paths are relative to that directory. The planned Laravel service is its sibling `../store-api/`.
+This guide lives in `store-web/`. Frontend paths are relative to that directory. The Laravel service is its sibling `../store-api/`.
 
 ## Architecture and priorities
 
-**Current state.** Next.js renders the storefront and account screens. Product and collection pages read local fixtures. Authentication forms, the cart store and checkout already call an API. The cart page and both order pages are placeholders. `../store-api/` is empty, so these flows cannot be verified end to end from this checkout alone.
+**Current state.** Laravel provides the customer and staff APIs. Next.js reads the public catalog through a server-only Laravel client. Catalog fixtures live under tests/. Login, registration, cart, contact, basic checkout and both order screens use the browser session client. Follow the [integration plan](../INTEGRATION_PLAN.md) for remaining work.
 
 **Target architecture.** Next.js owns routing, rendering and interaction. Atomix provides the UI. Laravel owns the JSON API, authentication, authorization, persistence and commerce rules. The browser can preview totals, but only Laravel can accept an order or commit stock changes.
 
@@ -35,34 +35,27 @@ Use npm and the committed lockfile. The declared stack is Next.js 16.5.3, React 
 
 - Keep routes in `src/app/`. Route groups organize layouts without adding URL segments. Keep shared navigation and footer in group layouts and global metadata and styles in `src/app/layout.tsx`.
 - `(storefront)` serves `/`, `/collections/[slug]`, `/products/[slug]`, `/cart` and `/checkout`. `(account)` serves `/login`, `/register`, `/orders` and `/orders/[id]`. Group membership grants no access rights.
-- Default to Server Components. Await promised `params` and `searchParams` in server pages. Follow the product page for slug lookup and `notFound()`. Update the synchronous order detail placeholder when implementing it. Distinguish missing records from upstream failures.
+- Default to Server Components. Await promised `params` and `searchParams` in server pages. Follow the product page for slug lookup and `notFound()`. Distinguish missing records from upstream failures.
 - Fetch public catalog data on the server. Choose explicit freshness rules for cached listings and invalidate them on catalog changes. Keep user-specific responses out of shared caches. Use request-scoped credentials for private server reads or the browser session client. Recheck price and availability at checkout.
 - Keep filters and pagination in the URL. Use `next/link` for links and `next/navigation` for programmatic navigation. Add route metadata, loading, empty, error and recovery states as appropriate.
 - Use `next/image` with meaningful alt text, dimensions or a sized fill container, and responsive sizes. `next.config.ts` currently permits any HTTPS image host. Restrict remote patterns to approved media sources before launch.
 
 ### Atomix and client state
 
-- Import `@shohojdhara/atomix/css` once in the root layout before `./globals.css`. Prefer Atomix tokens, utilities and component variants. Check installed exports and prop types before introducing custom controls.
+- Use Atomix components first. Keep the storefront header on `Navbar`, `Nav` and `NavItem`. Prefer scoped layout adjustments over replacing library components.
+
+- Import `./globals.scss` once in the root layout. Load Atomix with `@use "@shohojdhara/atomix/scss";` before storefront overrides in that stylesheet. Prefer Atomix tokens, utilities and component variants. Check installed exports and prop types before introducing custom controls.
 - Import components such as `Button`, `Card` and `Grid` from `@shohojdhara/atomix` and form controls such as `FormGroup` and `Input` from `@shohojdhara/atomix/forms`. See `src/components/storefront/ProductCard.tsx` and `src/components/account/LoginForm.tsx` for composition examples.
 - Place `"use client"` at the smallest boundary requiring hooks, browser APIs, event handlers or interactive library components. Pass serializable props. Provide visible labels, focus feedback, keyboard controls and accessible error messages.
-- Use `src/lib/types.ts` for shared payloads and `src/store/cartStore.ts` for the persisted Zustand cart. Reconcile it with the server on session changes. Prevent stale items from appearing across accounts. Handle pending and failed mutations without losing the last confirmed state.
+- Use `src/lib/types.ts` for shared payloads and `src/store/cartStore.ts` for the in-memory Zustand cart. Laravel persists the cart. Reconcile it with the server on session changes. Prevent stale items from appearing across accounts. Handle pending and failed mutations without losing the last confirmed state.
 
 ## API contract and Laravel implementation
 
 `src/lib/api.ts` configures Axios with JSON acceptance, credentials and XSRF support. Set `NEXT_PUBLIC_API_URL` in `.env.local` to the public API base including `/api` (default `http://localhost:8000/api`). Keep secrets out of public variables and version control.
 
-The following paths are relative to that base. **Client** means existing frontend calls. **Proposed** means routes to confirm before implementation. No Laravel routes are present yet.
+See the [current routes](../store-api/routes/api.php) and [client contract](docs/laravel-api.md). Keep anonymous catalog reads in `src/lib/catalogApi.ts` and browser credentials in `src/lib/api.ts`. The optional private `STORE_API_URL` overrides only server catalog reads. Validate API responses using the schemas in `src/lib/types.ts`.
 
-| Status | Method and path | Contract |
-| --- | --- | --- |
-| Client | `POST /register`, `POST /login` | Email and password, plus name and password confirmation for registration. Redirect only on success. |
-| Client | `GET /cart`, `POST /cart/items` | Add with `product_id`, nullable `variant_id` and positive integer `quantity`. Return the current cart. |
-| Client | `PATCH /cart/items/{id}`, `DELETE /cart/items/{id}` | Update quantity or remove by cart item ID. Return the updated cart for both. |
-| Client | `POST /orders` | Checkout sends `name`, `email` and `address`. Resolve items from the session cart. Clear local state only after confirmation. |
-| Proposed | `GET /products`, `GET /products/{slug}`, `GET /collections/{slug}` | Document filters, sort order, pagination, images, variant prices and availability. |
-| Proposed | `GET /orders`, `GET /orders/{id}`, `POST /logout` | Scope order reads to the authenticated customer and invalidate the session on logout. |
-
-- Use [Laravel Sanctum](https://laravel.com/docs/13.x/sanctum) for the planned first-party SPA session flow. Configure stateful domains with development ports, credentialed CORS for trusted origins and appropriate cookie settings. Verify that `fetchCsrf()` reaches `GET /sanctum/csrf-cookie` on the backend origin outside `/api` before protected writes. Test the deployed hostname because the helper currently removes the first `/api` substring.
+- Use [Laravel Sanctum](https://laravel.com/docs/13.x/sanctum) for the first-party SPA session flow. Configure stateful domains with development ports, credentialed CORS for trusted origins and appropriate cookie settings. The Axios interceptor requests `GET /sanctum/csrf-cookie` on the backend origin before writes. Verify cookie behavior against staging using the [API contract](docs/laravel-api.md).
 - Group API routes by resource. Keep controllers thin, validate with Form Requests, enforce ownership and staff permissions with policies, and place checkout operations in a service or action. Rate-limit sensitive operations.
 - Serialize with [API Resources](https://laravel.com/docs/13.x/eloquent-resources). Preserve the JSON `data` envelope, including `data.items` for all cart responses. Use decimal strings for prices and totals as defined in TypeScript. Document pagination metadata and map validation errors (422), expired sessions (401 or 419), forbidden actions (403), missing resources (404) and stock conflicts (409) to usable UI states.
 - Use exact monetary arithmetic. Validate variant membership, recompute totals and guard stock updates against concurrent purchases inside a database transaction. Snapshot order lines and prices. Make retries idempotent so repeat submissions cannot duplicate orders or charges. Verify payment callbacks and test replay handling before enabling payments.
@@ -70,8 +63,8 @@ The following paths are relative to that base. **Client** means existing fronten
 ## Workflow and acceptance
 
 1. Inspect the working tree and affected routes. Preserve unrelated edits. Define the customer outcome, API examples and failure cases. Keep changes focused and update types, tests and documentation together.
-2. In `store-web/`, use Node.js >=20.9.0 and run `npm ci` for a clean install, then `npm run dev`. Check the affected routes at `http://localhost:3000`. Run `npm run lint`, `npx tsc --noEmit` and `npm run build` for frontend changes. Use `npm start` after building for a production smoke test. There is no frontend test script yet.
-3. Once Laravel exists, document its setup in `store-api/`. Use a dedicated test database, inspect routes with `php artisan route:list` and run `php artisan test` there. Cover validation, authorization, resource shapes, stock races and duplicate submissions.
+2. In `store-web/`, follow the [setup instructions](README.md) for Node, npm and Chromium. Run `npm run check` for route types, TypeScript, lint, production build and Playwright. The verification build targets a mock API. Run `npm run test:integration` separately for the live storefront and Laravel session smoke test. Rebuild with `npm run build` before using `npm start` against a real API.
+3. Keep Laravel setup documented in `store-api/`. Use a dedicated test database, inspect routes with `php artisan route:list` and run `php artisan test` there. Cover validation, authorization, resource shapes, stock races and duplicate submissions.
 4. Verify the relevant scenarios below. Report commands, outcomes, configuration or migration changes and outstanding blockers. Distinguish fixture-only checks from live API results.
 
 ### Release criteria

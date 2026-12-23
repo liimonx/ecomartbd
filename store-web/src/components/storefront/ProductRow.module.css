@@ -1,0 +1,23 @@
+@media (width < 768px) {
+  .grid > :nth-child(n + 3) {
+    display: none;
+  }
+}
+
+@media (width < 992px) {
+  .grid > :nth-child(n + 4) {
+    display: none;
+  }
+}
+
+@media (width < 1200px) {
+  .grid > :nth-child(5) {
+    display: none;
+  }
+}
+
+@media (width >= 1200px) {
+  .grid > * {
+    width: 20%;
+  }
+}

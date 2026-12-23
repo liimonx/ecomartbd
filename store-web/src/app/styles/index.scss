@@ -1,0 +1,4 @@
+// Configure Atomix before it emits CSS, then apply storefront overrides.
+@use "./01-settings/settings";
+@use "@shohojdhara/atomix/scss";
+@use "./06-components/components";

@@ -1,136 +1,274 @@
 "use client";
 
-import { useState } from "react";
-import Image from "next/image";
-import { Badge, Button, Rating, Spinner } from "@shohojdhara/atomix";
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import {
+  Badge,
+  Breadcrumb,
+  Button,
+  Grid,
+  GridCol,
+  Block,
+} from "@shohojdhara/atomix";
+import {
+  Minus,
+  Package,
+  PhoneCall,
+  Plus,
+  ShoppingCartSimple,
+  Tag,
+  WhatsappLogo,
+  Calculator,
+} from "@phosphor-icons/react";
+import { useMutation } from "@/lib/useMutation";
 import { useCartStore } from "@/store/cartStore";
 import type { Product, Variant } from "@/lib/types";
+import { ProductGallery } from "./ProductGallery";
+import { ProductShare } from "./ProductShare";
+
+const phone = "01717171717";
+const whatsapp = "01717171717";
+const currency = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});
+const money = (cents: number) => currency.format(cents / 100);
+const benefits = [
+  { icon: Tag, title: "Clear pricing", text: "See savings by pack size" },
+  {
+    icon: Package,
+    title: "Stock checks",
+    text: "Check availability by pack size",
+  },
+  {
+    icon: Calculator,
+    title: "Live subtotal",
+    text: "See the total as you shop",
+  },
+];
 
 export default function SingleProduct({ product }: { product: Product }) {
-  const [selectedImage, setSelectedImage] = useState(0);
-  const [selectedVariant, setSelectedVariant] = useState<Variant | null>(
-    product.variants[0] ?? null
+  const router = useRouter();
+  const [variant, setVariant] = useState<Variant | null>(
+    product.variants[0] ?? null,
   );
-  const [loading, setLoading] = useState(false);
+  const [quantity, setQuantity] = useState(1);
+  const { pending, error, run } = useMutation();
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
   const [added, setAdded] = useState(false);
-  const addItem = useCartStore((s) => s.addItem);
+  const [buying, setBuying] = useState(false);
+  const { addItem, loading, loadError } = useCartStore();
 
-  const price = selectedVariant?.price ?? product.price;
-  const isOnSale = parseFloat(price) < parseFloat(product.price);
-  const inStock = selectedVariant ? selectedVariant.stock > 0 : true;
+  const price = Math.round(Number(variant?.price ?? product.price) * 100);
+  const regular = variant?.regularPrice ? Math.round(Number(variant.regularPrice) * 100) : price;
+  const discount = regular - price;
+  const stock = variant?.stock ?? 0;
+  const unavailable = stock <= 0;
+  const order = `${quantity} × ${product.name}${variant ? ` (${variant.name}: ${variant.value})` : ""}`;
 
-  async function handleAddToCart() {
-    setLoading(true);
-    await addItem(product, selectedVariant);
-    setLoading(false);
-    setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+  function addToCart(checkout: boolean) {
+    if (!variant) return;
+    return run(async () => {
+      clearTimeout(timer.current);
+      setAdded(false);
+      setBuying(checkout);
+      await addItem(product, variant, quantity);
+      if (checkout) {
+        router.push("/checkout");
+        return;
+      }
+      setAdded(true);
+      timer.current = setTimeout(() => setAdded(false), 2000);
+    });
+  }
+
+  function changeQuantity(value: number) {
+    setQuantity(value);
+    setAdded(false);
   }
 
   return (
-    <div className="o-container-lg u-p-24">
-      <div
-        className="u-grid u-grid-cols-1 u-grid-cols-md-2 u-gap-40"
-      >
-        {/* Gallery */}
-        <div className="u-flex u-flex-column u-gap-12">
-          <div className="u-rounded u-border u-border-light" style={{ position: "relative", aspectRatio: "1/1", overflow: "hidden" }}>
-            <Image
-              src={product.images[selectedImage]}
-              alt={product.name}
-              fill
-              style={{ objectFit: "cover" }}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
-          </div>
-          {product.images.length > 1 && (
-            <div className="u-flex u-gap-8 u-flex-wrap">
-              {product.images.map((img, i) => (
-                <button
-                  key={i}
-                  onClick={() => setSelectedImage(i)}
-                  style={{
-                    width: 64,
-                    height: 64,
-                    position: "relative",
-                    borderRadius: 6,
-                    overflow: "hidden",
-                    border: i === selectedImage ? "2px solid #111" : "2px solid #e5e7eb",
-                    padding: 0,
-                    cursor: "pointer",
-                    background: "none",
-                  }}
-                >
-                  <Image src={img} alt={`${product.name} ${i + 1}`} fill style={{ objectFit: "cover" }} sizes="64px" />
-                </button>
-              ))}
-            </div>
-          )}
+    <Block>
+      <div className="o-container">
+        <div className="u-flex u-justify-between u-items-center u-flex-wrap u-gap-3 u-mb-4 u-pt-20">
+          <Breadcrumb
+            linkComponent={Link}
+            divider="•"
+            items={[
+              { label: "Home", href: "/" },
+              { label: "All Products", href: "/collections/all" },
+              { label: product.name, active: true },
+            ]}
+          />
+          <ProductShare product={product} />
         </div>
-
-        {/* Details */}
-        <div className="u-flex u-flex-column u-gap-16">
-          <div className="u-flex u-gap-8 u-items-center">
-            {isOnSale && <Badge label="Sale" variant="danger" size="sm" />}
-            {!inStock && <Badge label="Out of Stock" variant="secondary" size="sm" />}
-          </div>
-
-          <h1 className="u-text-h2 u-font-bold">{product.name}</h1>
-
-          <div className="u-flex u-items-center u-gap-12">
-            <span className="u-text-h4 u-font-semibold">${parseFloat(price).toFixed(2)}</span>
-            {isOnSale && (
-              <span className="u-text-body u-text-dark" style={{ textDecoration: "line-through", opacity: 0.5 }}>
-                ${parseFloat(product.price).toFixed(2)}
-              </span>
-            )}
-          </div>
-
-          <Rating value={4} readOnly id="product-rating" />
-
-          <p className="u-text-body u-text-dark">{product.description}</p>
-
-          {product.variants.length > 0 && (
-            <div className="u-flex u-flex-column u-gap-8">
-              <span className="u-font-semibold u-text-base">
-                {product.variants[0].name}:{" "}
-                <span className="u-font-normal">{selectedVariant?.value}</span>
-              </span>
-              <div className="u-flex u-flex-wrap u-gap-8">
-                {product.variants.map((v) => (
-                  <button
-                    key={v.id}
-                    onClick={() => setSelectedVariant(v)}
-                    style={{
-                      padding: "0.25rem 0.875rem",
-                      borderRadius: 6,
-                      border: "1.5px solid",
-                      cursor: "pointer",
-                      borderColor: selectedVariant?.id === v.id ? "#111" : "#d1d5db",
-                      background: selectedVariant?.id === v.id ? "#111" : "#fff",
-                      color: selectedVariant?.id === v.id ? "#fff" : "#111",
-                      fontWeight: selectedVariant?.id === v.id ? 600 : 400,
+        <Grid className="u-row-gap-6">
+          <GridCol xs={12} lg={5}>
+            <ProductGallery product={product} />
+          </GridCol>
+          <GridCol xs={12} lg={7} className="u-flex u-flex-column u-gap-5">
+            <header>
+              <h1 className="u-font-bold u-mb-3">{product.name}</h1>
+              <p className="u-text-brand-emphasis u-m-0">
+                {product.description}
+              </p>
+            </header>
+            <div className="u-flex u-items-center u-flex-wrap u-gap-3">
+              <strong className="u-text-brand-emphasis u-text-2xl u-font-bold">
+                {money(price)}
+              </strong>
+              {discount > 0 && (
+                <>
+                  <del>{money(regular)}</del>
+                  <Badge
+                    variant="danger"
+                    label={`-${Math.round((discount * 100) / regular)}% OFF`}
+                  />
+                </>
+              )}
+            </div>
+            {variant && (
+              <div className="u-flex u-items-center u-flex-wrap u-gap-2">
+                <strong className="u-text-sm u-font-semibold">
+                  {variant.name}
+                </strong>
+                {product.variants.map((option) => (
+                  <Button
+                    key={option.id}
+                    size="sm"
+                    variant={option.id === variant.id ? "brand" : "light"}
+                    selected={option.id === variant.id}
+                    disabled={pending}
+                    onClick={() => {
+                      setVariant(option);
+                      changeQuantity(1);
                     }}
                   >
-                    {v.value}
-                  </button>
+                    {option.value}
+                  </Button>
                 ))}
               </div>
-            </div>
-          )}
+            )}
+            <div className="u-grid u-gap-4">
+              <div className="u-flex u-items-center u-justify-between u-flex-wrap u-gap-3">
+                <div className="u-grid u-gap-2">
+                  <strong className="u-text-sm u-font-semibold">
+                    Subtotal Price
+                  </strong>
+                  <div
+                    className="u-flex u-flex-wrap u-items-center u-gap-2"
+                    aria-live="polite"
+                  >
+                    <strong className="u-text-brand-emphasis u-text-lg u-font-bold">
+                      {money(price * quantity)}
+                    </strong>
+                    {discount > 0 && (
+                      <span className="u-text-xs u-font-bold u-text-info-emphasis u-border u-border-info u-rounded u-p-1">
+                        Save {money(discount * quantity)}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="u-grid u-gap-2">
+                  <strong className="u-text-sm u-font-semibold">
+                    Quantity
+                  </strong>
+                  <div className="u-rounded u-border u-p-1 u-gap-4 u-flex u-items-center u-justify-between u-bg-white">
+                    <Button
+                      iconOnly
+                      variant="light"
+                      aria-label="Decrease quantity"
+                      icon={<Minus />}
+                      disabled={pending || quantity <= 1}
+                      onClick={() => changeQuantity(quantity - 1)}
+                    />
+                    <output className="u-text-brand-emphasis u-font-bold">
+                      {quantity}
+                    </output>
+                    <Button
+                      iconOnly
+                      variant="light"
+                      aria-label="Increase quantity"
+                      icon={<Plus />}
+                      disabled={pending || quantity >= stock}
+                      onClick={() => changeQuantity(quantity + 1)}
+                    />
+                  </div>
+                </div>
+              </div>
+              {error && (
+                <p role="alert" className="u-m-0">
+                  {error}
+                </p>
+              )}
+              <div className="u-grid u-grid-cols-1 u-grid-cols-sm-2 u-gap-4">
+                <Button
+                  variant="primary"
+                  rounded
+                  icon={<ShoppingCartSimple size={22} />}
+                  disabled={unavailable || pending || loading || !!loadError}
+                  loading={pending && !buying}
+                  onClick={() => addToCart(false)}
+                >
+                  {unavailable
+                    ? "Out of Stock"
+                    : added
+                      ? "Added to Cart ✓"
+                      : "Add to Cart"}
+                </Button>
+                <Button
+                  variant="error"
+                  size="sm"
+                  rounded
+                  icon={<Package size={22} />}
+                  disabled={unavailable || pending || loading || !!loadError}
+                  loading={pending && buying}
+                  onClick={() => addToCart(true)}
+                >
+                  Buy Now
+                </Button>
+                {phone && (
+                  <Button
+                    variant="outline-primary"
+                    rounded
+                    fullWidth
+                    size="sm"
 
-          <Button
-            variant={added ? "success" : "primary"}
-            size="lg"
-            fullWidth
-            disabled={!inStock || loading}
-            onClick={handleAddToCart}
-          >
-            {loading ? <Spinner size="sm" /> : added ? "Added to Cart ✓" : inStock ? "Add to Cart" : "Out of Stock"}
-          </Button>
-        </div>
+                    href={`tel:${phone}`}
+                    label="Call for order"
+                    icon={<PhoneCall size={22} />}
+                  />
+                )}
+                {whatsapp && (
+                  <Button
+                    variant="outline-primary"
+                    size="sm"
+                    rounded
+                    fullWidth
+                    href={`https://wa.me/${whatsapp}?text=${encodeURIComponent("I'd like to order " + order)}`}
+                    label="Order via WhatsApp"
+                    icon={<WhatsappLogo size={22} weight="fill" />}
+                  />
+                )}
+              </div>
+            </div>
+            <div className="u-grid u-grid-cols-3 u-gap-2 u-text-center">
+              {benefits.map(({ icon: Icon, title, text }) => (
+                <div
+                  key={title}
+                  className="u-flex u-flex-column u-items-center u-gap-1"
+                >
+                  <Icon className="u-text-brand" size={36} weight="fill" />
+                  <strong className="u-text-sm u-font-semibold">{title}</strong>
+                  <small className="u-text-xs">{text}</small>
+                </div>
+              ))}
+            </div>
+          </GridCol>
+        </Grid>
       </div>
-    </div>
+    </Block>
   );
 }

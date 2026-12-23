@@ -1,0 +1,21 @@
+/**
+ * Non-glass decorative utilities.
+ *
+ * Atomix `glass` / AtomixGlass is reserved for network-map floating HUD only
+ * (SearchPanel, MapToolbar, MapControls, LayerControls).
+ */
+
+@keyframes u-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.5;
+  }
+}
+
+.u-animate-pulse {
+  animation: u-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}

@@ -1,0 +1,58 @@
+.page {
+  padding-top: 4.5rem;
+  background: color-mix(in srgb, var(--atomix-body-bg) 93%, #eba02a);
+}
+
+.content {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+.story {
+  max-width: 30rem;
+  line-height: 1.65;
+}
+
+.label {
+  letter-spacing: 0.17em;
+}
+
+.label::before {
+  content: "";
+  width: 2.5rem;
+  height: 2px;
+  background: #c47a12;
+}
+
+.page :is(h1, h2) {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
+}
+
+.page h1 {
+  font-size: clamp(3.5rem, 7vw, 5.5rem);
+}
+
+.page h2 {
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.tea {
+  height: auto;
+  aspect-ratio: 1.9;
+  object-fit: cover;
+  object-position: center 40%;
+  border-radius: 1.5rem;
+}
+
+@media (width < 1024px) {
+  .content {
+    max-width: 36rem;
+  }
+
+  .tea {
+    display: none;
+  }
+}

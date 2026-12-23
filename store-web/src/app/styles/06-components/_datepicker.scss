@@ -1,0 +1,132 @@
+/**
+ * Datepicker Component Additive Polish
+ * =============================================================================
+ *
+ * Applies additional visual polish (calendar popup entry animation, weekday labels,
+ * range caps, and modern day cell interactions) to the core Atomix Datepicker component.
+ *
+ * @see https://atomix.design/docs/components/datepicker
+ */
+
+@use "../01-settings/datepicker" as dp;
+
+// =============================================================================
+// Additive Polish & Enhancements
+// =============================================================================
+.c-datepicker {
+  // Calendar popup — entrance animation + border
+  &__calendar {
+    border: 1px solid var(--atomix-border-color);
+    animation: datepicker-open 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  // Header — tighter border
+  &__header {
+    padding-bottom: 8px;
+    margin-bottom: 4px;
+    border-bottom-color: var(--atomix-border-color);
+  }
+
+  // View-switch button — stronger weight for month/year label
+  &__view-switch {
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    border-radius: 0.5rem;
+    transition: background-color 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  // Nav buttons — tighter radius matching day cells
+  &__nav-button {
+    border-radius: 0.5rem;
+    transition: background-color 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &:focus-visible {
+      outline: 2px solid var(--atomix-primary);
+      outline-offset: 2px;
+    }
+  }
+
+  // Weekday labels — uppercase tracking
+  &__weekday {
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--atomix-tertiary-text-emphasis);
+  }
+
+  // Day cell — smooth transitions
+  &__day {
+    transition:
+      background-color 0.14s cubic-bezier(0.4, 0, 0.2, 1),
+      color 0.14s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+    font-weight: 450;
+
+    &:hover:not(&--disabled):not(&--selected):not(&--in-range) {
+      transform: scale(1.08);
+    }
+
+    // Today dot — brand colour
+    &--today {
+      font-weight: 700;
+    }
+
+    // Selected — glow ring
+    &--selected {
+      box-shadow: 0 2px 8px -1px rgba(var(--atomix-primary-rgb), 0.45);
+      font-weight: 700;
+    }
+
+    // Range fill — soft brand tint
+    &--in-range {
+      border-radius: 0;
+    }
+
+    // Range start cap
+    &--start-range {
+      border-top-right-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+    }
+
+    // Range end cap
+    &--end-range {
+      border-top-left-radius: 0 !important;
+      border-bottom-left-radius: 0 !important;
+    }
+  }
+
+  // Month/Year grid items — consistent with day cells
+  &__month,
+  &__year {
+    border-radius: 0.625rem;
+    transition: background-color 0.14s cubic-bezier(0.4, 0, 0.2, 1);
+
+    &--selected {
+      font-weight: 700;
+      box-shadow: 0 2px 8px -1px rgba(var(--atomix-primary-rgb), 0.4);
+    }
+  }
+
+  // Footer — clear separator
+  &__footer {
+    border-top-color: var(--atomix-border-color);
+    margin-top: 8px;
+    padding-top: 10px;
+  }
+
+  // Input trigger — icon pointer
+  &__calendar-icon {
+    font-size: 1rem;
+    transition: color 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+}
+
+@keyframes datepicker-open {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

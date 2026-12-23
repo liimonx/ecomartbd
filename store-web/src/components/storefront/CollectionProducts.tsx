@@ -1,60 +1,78 @@
 "use client";
 
-import { useState, useMemo } from "react";
-import { Block, SectionIntro, Grid, GridCol } from "@shohojdhara/atomix";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { catalogQuery, type Filters } from "@/lib/catalogFilters";
+import { Block, Card, SectionIntro, Grid, GridCol } from "@shohojdhara/atomix";
 import ProductCard from "./ProductCard";
 import CollectionFilter from "./CollectionFilter";
-import type { Collection, Product } from "@/lib/types";
+import type { Collection, Pagination } from "@/lib/types";
 
-function inPriceRange(price: string, ranges: string[]): boolean {
-  if (ranges.length === 0) return true;
-  const p = parseFloat(price);
-  return ranges.some((r) => {
-    if (r === "200+") return p > 200;
-    const [min, max] = r.split("-").map(Number);
-    return p >= min && p <= max;
-  });
-}
+export default function CollectionProducts({ collection, meta, filters }: {
+  collection: Collection;
+  meta: Pagination;
+  filters: Filters;
+}) {
+  const router = useRouter();
+  const [pending, startTransition] = useTransition();
+  const { products } = collection;
+  const { current_page: page, last_page: last, total } = meta;
+  const { sort = "default", price_ranges: priceRanges = [], q } = filters;
+  const path = "/collections/" + encodeURIComponent(collection.slug);
+  const href = (changes: Filters) => path + "?" + catalogQuery({ ...filters, ...changes });
 
-export default function CollectionProducts({ collection }: { collection: Collection }) {
-  const [sort, setSort] = useState("default");
-  const [priceRanges, setPriceRanges] = useState<string[]>([]);
+  function update(changes: Filters) {
+    startTransition(() => router.push(href({ ...changes, page: undefined }), { scroll: false }));
+  }
 
-  const handlePriceChange = (val: string, checked: boolean) =>
-    setPriceRanges((prev) => (checked ? [...prev, val] : prev.filter((r) => r !== val)));
-
-  const products = useMemo<Product[]>(() => {
-    let list = collection.products.filter((p) => inPriceRange(p.price, priceRanges));
-    if (sort === "price-asc") list = [...list].sort((a, b) => parseFloat(a.price) - parseFloat(b.price));
-    if (sort === "price-desc") list = [...list].sort((a, b) => parseFloat(b.price) - parseFloat(a.price));
-    if (sort === "name-asc") list = [...list].sort((a, b) => a.name.localeCompare(b.name));
-    return list;
-  }, [collection.products, sort, priceRanges]);
+  function handlePriceChange(value: string, checked: boolean) {
+    update({ price_ranges: checked ? [...priceRanges, value] : priceRanges.filter(band => band !== value) });
+  }
 
   return (
-    <Block spacing="xl" container={{ type: "lg" }}>
+    <Block spacing="lg">
       <SectionIntro
         title={collection.name}
-        text={`${products.length} products`}
+        text={`${total} ${total === 1 ? "product" : "products"}${q ? ` for “${q}”` : ""}`}
         alignment="left"
+        className="u-pt-20"
       />
-      <Grid>
+      <Grid className="u-row-gap-4">
         <GridCol xs={12} lg={3}>
-          <CollectionFilter
-            sort={sort}
-            priceRanges={priceRanges}
-            onSortChange={setSort}
-            onPriceChange={handlePriceChange}
-          />
+          <Card className="u-overflow-visible">
+            <fieldset disabled={pending} className="u-border-0 u-p-0 u-m-0">
+              <CollectionFilter
+                sort={sort}
+                priceRanges={priceRanges}
+                onSortChange={sort => update({ sort })}
+                onPriceChange={handlePriceChange}
+              />
+            </fieldset>
+          </Card>
         </GridCol>
         <GridCol xs={12} lg={9}>
-          <Grid>
+          {!products.length && (
+            <p role="status">{page > last ? "Page unavailable." : "No products found."}{" "}
+              <Link href={page > last ? href({ page: 1 }) : path}>
+                {page > last ? "First page" : "Clear filters"}
+              </Link>
+            </p>
+          )}
+          <Grid className="u-row-gap-4">
             {products.map((product) => (
-              <GridCol key={product.id} xs={12} sm={6} lg={4}>
+              <GridCol key={product.id} xs={6} md={4} lg={3}>
                 <ProductCard product={product} />
               </GridCol>
             ))}
           </Grid>
+          {last > 1 && page <= last && (
+            <nav aria-label="Product pages" className="u-flex u-gap-4 u-justify-center u-mt-6">
+              {page > 1 && <Link href={href({ page: page - 1 })}>Previous</Link>}
+              <span>Page {page} of {last}</span>
+              {page < last && <Link href={href({ page: page + 1 })}>Next</Link>}
+            </nav>
+          )}
         </GridCol>
       </Grid>
     </Block>

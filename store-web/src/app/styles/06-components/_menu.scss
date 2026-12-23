@@ -1,0 +1,41 @@
+/**
+ * Menu Component Additive Polish
+ * =============================================================================
+ *
+ * Extends the core Atomix navigation menu component with smooth link hover state transitions,
+ * custom divider opacity spacing, and uppercase megamenu group label treatment.
+ *
+ * @see https://atomix.design/docs/components/menu
+ */
+
+@use "../01-settings/tokens" as tok;
+@use "../01-settings/menu" as m;
+
+// =============================================================================
+// Additive Polish
+// =============================================================================
+.c-menu {
+  // Item — smooth transition + rounded corners on all sides
+  &__item-link,
+  &__link {
+    border-radius: 0.625rem;
+    transition:
+      background-color tok.$transition-duration-fast tok.$easing,
+      color tok.$transition-duration-fast tok.$easing;
+  }
+
+  // Divider — refined weight
+  &__divider {
+    opacity: 0.6;
+    margin-block: 6px;
+  }
+
+  // Mega menu header — uppercase label treatment
+  &__mega-header-title {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    color: var(--atomix-tertiary-text-emphasis);
+  }
+}

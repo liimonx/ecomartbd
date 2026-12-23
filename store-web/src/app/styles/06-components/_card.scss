@@ -1,0 +1,56 @@
+// Category tiles use Atomix’s primary variant.
+.c-card--primary.c-card--hoverable {
+  --atomix-card-bg: var(--atomix-primary-bg-subtle);
+  --atomix-card-bg-hover: var(--atomix-brand-bg-subtle);
+  --atomix-card-border-color: var(--atomix-brand-bg-subtle);
+}
+
+// Keep product actions aligned even when titles wrap.
+.c-card--hoverable:has(> .c-card__actions) {
+  --atomix-card-title-font-size: 1.1875rem;
+  --atomix-card-text-color: var(--atomix-brand-text-emphasis);
+
+  display: flex;
+  flex-direction: column;
+
+  .c-card__header {
+    position: relative;
+  }
+
+  .c-card__image {
+    display: block;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+
+  .c-card__body {
+    flex: 1;
+  }
+
+  .c-card__title {
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    &:has(a:hover) {
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+    }
+  }
+
+  .c-card__text {
+    font-weight: var(--atomix-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .c-card__actions .c-btn {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .c-card--hoverable,
+  .c-card--hoverable:hover {
+    transition: none;
+    transform: none;
+  }
+}

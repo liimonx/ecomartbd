@@ -6,17 +6,19 @@ import { Hero, Button } from "@shohojdhara/atomix";
 export default function HeroSection() {
   return (
     <Hero
-      title="Shop the Latest Trends"
-      subtitle="Discover curated collections crafted for everyday living."
-      alignment="center"
+      title="Pantry Essentials"
+      subtitle="From morning tea to evening snacks, find honey, spices and more for your kitchen."
+      alignment="left"
       fullViewportHeight={false}
-      backgroundImageSrc="/hero-bg.jpg"
+      backgroundImageSrc="/food/pantry.webp"
+      showOverlay={false}
+      className="pantry-hero u-pb-32 u-pt-48"
       actions={
         <>
-          <Button as={Link} href="/collections/all" variant="primary" size="lg">
+          <Button as={Link} href="/collections/all" variant="primary">
             Shop Now
           </Button>
-          <Button as={Link} href="/collections/featured" variant="outline-primary" size="lg">
+          <Button as={Link} href="/collections/featured" variant="outline-light">
             View Featured
           </Button>
         </>

@@ -1,0 +1,70 @@
+/**
+ * Steps Component Additive Polish
+ * =============================================================================
+ *
+ * Adds micro-interaction animations to step transitions, scale pops & shadows to active circles,
+ * success color states for completed steps, and custom connector progress lines.
+ *
+ * @see https://atomix.design/docs/components/steps
+ */
+
+@use "../01-settings/tokens" as tok;
+@use "../01-settings/steps" as s;
+
+// =============================================================================
+// Additive Polish
+// =============================================================================
+.c-steps {
+  // Step — transition on state change
+  &__item {
+    transition: color tok.$transition-duration-fast tok.$easing;
+  }
+
+  // Number circle — pop on active
+  &__number {
+    transition:
+      background-color tok.$transition-duration-fast tok.$easing,
+      color tok.$transition-duration-fast tok.$easing,
+      box-shadow 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+      transform 0.12s cubic-bezier(0.34, 1.4, 0.64, 1);
+    font-weight: 700;
+  }
+
+  // Active number — brand glow
+  &__item.is-active &__number,
+  &__item--active &__number {
+    box-shadow: tok.$input-focus-ring;
+    transform: scale(1.08);
+  }
+
+  // Completed number — success tint
+  &__item.is-complete &__number,
+  &__item--complete &__number {
+    background-color: var(--atomix-success);
+    color: var(--atomix-light-text-emphasis);
+  }
+
+  // Label
+  &__label {
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  &__item.is-active &__label,
+  &__item--active &__label {
+    font-weight: 700;
+    color: var(--atomix-body-color);
+  }
+
+  // Connector line — colour progression
+  &__line {
+    background-color: var(--atomix-border-color);
+    border-radius: 9999px;
+    transition: background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  &__item.is-complete + &__line,
+  &__item--complete + &__line {
+    background-color: var(--atomix-success);
+  }
+}
