@@ -10,15 +10,30 @@ Paths below are relative to `/api/staff`. Send a nonempty `reason` of up to 255 
 
 | Role | Request | Fields or result |
 | --- | --- | --- |
-| catalog | PATCH /products/{id} | One or more of `name`, `description`, `published` |
-| catalog | PATCH /variants/{id}/price | Integer `price_minor` and `regular_price_minor`. Send null for the latter to remove a sale. |
+| any staff | GET /overview | Role-scoped counts, UTC refresh timestamp and admin-only recent activity |
+| catalog | GET /products | Filtered products including hidden entries, images and ordered packs |
+| catalog | GET /products/{id} | Product details and individual pack versions, SKUs, prices and availability |
+| catalog | PATCH /products/{id} | Product `expected_version` and one or more of `name`, `description`, `published` |
+| catalog | PATCH /variants/{id}/price | Pack `expected_version` and integer `price_minor` and `regular_price_minor`. Send null for the latter to remove a sale. |
+| inventory | GET /variants | Filtered packs with SKU, available stock and product visibility |
 | inventory | POST /variants/{id}/adjustments | Signed integer `delta` and `expected_stock`. Stale counts and negative results return 409. |
-| fulfillment or finance | GET /orders | Paginated newest first. Supports `payment_status` and `fulfillment_status` filters. |
+| fulfillment or finance | GET /orders | Newest first, 20 per page. Combine `id`, `status`, `payment_method`, `payment_status`, `fulfillment_status` and `page`. |
+| fulfillment or finance | GET /orders/{id} | Order snapshots, totals, statuses and tracking. Shipping contact is excluded. |
 | fulfillment | GET /orders/{id}/shipping | Shipping contact, address and tracking number |
-| fulfillment | PATCH /orders/{id}/fulfillment | `status` and a required `tracking_number` when shipping |
+| fulfillment | PATCH /orders/{id}/fulfillment | `status` and a required `tracking_number` when shipping. Send `expected_payment_status` and `expected_fulfillment_status` from the reviewed receipt to detect stale changes (409). |
+| finance | GET /payments | Payment review queue, paginated by last order update |
+| finance | GET /payments/{id} | Order ID, amount, method, currency, statuses, order update time and available action |
 | finance | POST /orders/{id}/refund | Full refund of a cancelled, paid bKash order |
 | finance | POST /orders/{id}/reconcile | Query the existing payment or refund with an empty JSON object |
-| admin | GET /audit | Staff actions, reasons and before/after values |
+| admin | GET /audit | 30 events per page. Filter by `user_id`, `subject_type`, `subject_id`, `action`, `from`, `to` and `page`. Dates are inclusive in Asia/Dhaka. |
+
+Staff identity includes `write_abilities`. The corresponding write gates enforce `STAFF_WRITE_PERMISSIONS` even for admins. Use `none` for a read-only rollout. See [release checks](../store-admin/README.md#release-checks) for monitoring and rollback. Audit events use UTC timestamps and an allowlist of visible change fields. Staff-confirmed payment and refund transitions have separate events from refund submission.
+
+Catalog and inventory lists accept `q` (case-insensitive name, slug or SKU), `visibility` (`published` or `hidden`), `stock` (`in` or `out`) and `page` (20 records per page). A product matches a stock filter when at least one pack qualifies. Its details always include all packs.
+
+Catalog edits require the latest integer `catalog_version` as `expected_version`. Use the product version for details and the specific variant version for prices. These counters advance independently under a row lock. A stale version returns 409. Fetch the record again and review changes before resubmitting. Inventory writes use the current count instead. Prices are integer poisha in BDT.
+
+The finance queue accepts `id`, `payment_method`, `payment_status` and `page`. Omit payment status for pending, creating, executing, refund_due and refunding orders. Use `payment_status=unresolved` to exclude refunds due from this group. Use `payment_status=all` to include settled and test orders. The detail response reports `refund`, `reconcile`, `unavailable` (sandbox disabled) or null as its action. Neither finance read exposes buyer contact details, provider IDs or checkout URLs. Laravel checks eligibility again when handling each write.
 
 Only confirmed orders move from `unfulfilled` to `packed`, then `shipped`, then `delivered`. Delivery completes the order. Repeating the current state has no additional effect. A shipped order cannot be cancelled under this initial policy.
 

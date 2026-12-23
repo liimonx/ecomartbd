@@ -18,6 +18,8 @@ class SessionController extends Controller
 
     public function register(RegisterRequest $request): JsonResponse
     {
+        abort_if(Auth::guard('web')->check(), 409, 'Sign out before creating another account.');
+
         $user = User::create($request->validated());
         Auth::guard('web')->login($user);
         $request->session()->regenerate();
@@ -28,6 +30,10 @@ class SessionController extends Controller
 
     public function login(LoginRequest $request): JsonResponse
     {
+        // A stale storefront tab must not replace an active staff session.
+        $current = Auth::guard('web')->user();
+        abort_if($current && $current->email !== $request->validated('email'), 409, 'Sign out before changing accounts.');
+
         if (! Auth::guard('web')->attempt($request->validated())) {
             return response()->json(['message' => 'Invalid credentials.'], 401);
         }

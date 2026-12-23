@@ -64,7 +64,7 @@ The sample returns Golden Raisins and Spicy Chanachur, with five matches overall
 
 ## Browser contract
 
-Send credentials, an Origin or Referer matching the storefront, and `Accept: application/json`. Before writes, request `GET /sanctum/csrf-cookie` on the API origin and mirror the URL-decoded XSRF-TOKEN cookie into X-XSRF-TOKEN. The [Axios client](../store-web/src/lib/api.ts) handles this.
+Send credentials, an Origin or Referer matching the storefront or admin app, and `Accept: application/json`. Before writes, request `GET /sanctum/csrf-cookie` on the API origin and mirror the URL-decoded XSRF-TOKEN cookie into X-XSRF-TOKEN. The [Axios client](../store-web/src/lib/api.ts) handles this.
 
 | Endpoint | Request | Success |
 | --- | --- | --- |
@@ -72,10 +72,14 @@ Send credentials, an Origin or Referer matching the storefront, and `Accept: app
 | POST /api/login | email and password | 200 with signed-in user |
 | GET /api/user | session cookie | 200 with current user |
 | POST /api/logout | session cookie and CSRF header | 204 |
+| POST /api/staff/login | staff email and password | 200 with staff identity, role and abilities |
+| GET /api/staff/me | session cookie | 200 with staff identity, role and abilities |
+
+For the [staff app](../store-admin/README.md), add `ADMIN_URL=http://localhost:3001` and include `localhost:3001` in `SANCTUM_STATEFUL_DOMAINS`. Staff login has a separate five-attempt limit per minute and skips guest cart merging. Staff reads return 403 for customers. Staff login and registration return 409 when signed in. Storefront login returns 409 when switching users. Sign out explicitly before switching accounts. The two apps share a session in the same browser profile.
 
 User responses have the shape `{"data":{"id":1,"name":"Test Customer","email":"buyer@example.test"}}`. Login and registration share a five-request limit per minute per guest IP. Expect 401 for invalid credentials or missing identity, 403 for a missing first-party session on public auth writes, 419 for a CSRF mismatch, 422 for validation and 429 for throttling.
 
-For deployment, configure HTTPS, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, the exact `FRONTEND_URL` origin without a trailing slash and comma-separated `SANCTUM_STATEFUL_DOMAINS` hosts with ports where applicable. For trusted sibling subdomains set a shared `SESSION_DOMAIN`. Verify cookies and preflight from the deployed origin.
+For deployment, configure HTTPS, `APP_DEBUG=false`, `SESSION_SECURE_COOKIE=true`, exact `FRONTEND_URL` and optional `ADMIN_URL` origins without trailing slashes and comma-separated `SANCTUM_STATEFUL_DOMAINS` hosts with ports where applicable. For trusted sibling subdomains set a shared `SESSION_DOMAIN`. Verify cookies and preflight from the deployed origin.
 
 ## Session carts
 

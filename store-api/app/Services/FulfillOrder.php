@@ -27,6 +27,12 @@ class FulfillOrder
                 return $order->load('items');
             }
 
+            // Check the reviewed state under the same lock as the transition.
+            foreach (['payment_status', 'fulfillment_status'] as $field) {
+                $expected = $input['expected_'.$field] ?? null;
+                abort_if($expected !== null && $expected !== $order->$field, 409, 'Order changed. Review it again.');
+            }
+
             abort_unless(in_array($next, self::NEXT[$order->fulfillment_status] ?? [], true), 409, 'Invalid fulfillment transition.');
             $fields = ['status', 'fulfillment_status', 'payment_status', 'tracking_number'];
             $before = $order->only($fields);

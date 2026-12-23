@@ -1,0 +1,66 @@
+name: Staff dashboard
+on:
+  pull_request:
+  push:
+
+permissions:
+  contents: read
+
+jobs:
+  dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: store-admin
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: ecomart_ci
+          POSTGRES_DB: ecomart_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_CONNECTION: pgsql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ecomart_ci
+      DB_DATABASE: ecomart_test
+      BKASH_SANDBOX_ENABLED: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: pdo_pgsql, mbstring
+          coverage: none
+          tools: composer:v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: store-admin/.nvmrc
+          cache: npm
+          cache-dependency-path: |
+            store-admin/package-lock.json
+            store-web/package-lock.json
+      - run: npm install --global npm@10.9.4
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm ci
+        working-directory: store-web
+      - name: Prepare Laravel and run policy and transaction tests
+        working-directory: store-api
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          cp .env.example .env
+          php artisan key:generate
+          vendor/bin/pint --test
+          composer test
+      - name: Typecheck, lint, build and test the dashboard
+        run: npm run check
+      - name: Verify dashboard, storefront and Laravel with simulated payments
+        run: npm run test:integration

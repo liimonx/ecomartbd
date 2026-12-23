@@ -14,6 +14,26 @@ class BkashPayments
 {
     public function __construct(private readonly BkashGateway $gateway) {}
 
+    public static function action(Order $order, ?BkashPayment $payment): ?string
+    {
+        if ($order->payment_method !== 'bkash' || $order->currency !== 'BDT'
+            || ! filled($payment?->payment_id) || filled($payment->refund_id)) {
+            return null;
+        }
+        if ($order->status === 'pending_payment' && in_array($order->payment_status, ['pending', 'executing'], true)) {
+            return 'reconcile';
+        }
+        if ($order->status !== 'cancelled' || ! filled($payment->transaction_id)) {
+            return null;
+        }
+
+        return match ($order->payment_status) {
+            'refund_due' => 'refund',
+            'refunding' => 'reconcile',
+            default => null,
+        };
+    }
+
     public function start(Order $order): string
     {
         BkashGateway::ensureConfigured();
@@ -49,7 +69,7 @@ class BkashPayments
         }
     }
 
-    public function complete(BkashPayment $payment, bool $callback): Order
+    public function complete(BkashPayment $payment, bool $callback, ?User $actor = null): Order
     {
         $order = Order::findOrFail($payment->order_id);
         if (! in_array($order->payment_status, ['pending', 'executing'], true)) {
@@ -70,10 +90,14 @@ class BkashPayments
         }
 
         if ($trx !== null) {
-            DB::transaction(function () use ($payment, $trx) {
+            DB::transaction(function () use ($payment, $trx, $actor) {
                 $order = Order::lockForUpdate()->findOrFail($payment->order_id);
                 if (! in_array($order->payment_status, ['pending', 'executing'], true)) {
                     return;
+                }
+                if ($actor) {
+                    StaffAction::record($actor, 'payment_reconciled', $order, 'Payment confirmed by status check',
+                        $order->only(['status', 'payment_status']), ['status' => 'confirmed', 'payment_status' => 'paid']);
                 }
                 $payment->transaction_id = $trx;
                 $payment->save();
@@ -90,13 +114,13 @@ class BkashPayments
     {
         BkashGateway::ensureConfigured();
         $payment = BkashPayment::where('order_id', $orderId)->firstOrFail();
-        $order = DB::transaction(function () use ($orderId, $actor, $reason, $submit) {
+        $order = DB::transaction(function () use ($orderId, $actor, $reason, $submit, $payment) {
             $order = Order::lockForUpdate()->findOrFail($orderId);
             if ($order->payment_status === 'refunded') {
                 return $order;
             }
-            abort_unless($order->status === 'cancelled' && $order->payment_method === 'bkash'
-                && $order->payment_status === ($submit ? 'refund_due' : 'refunding'), 409, 'Invalid refund state.');
+            abort_unless($order->payment_status === ($submit ? 'refund_due' : 'refunding')
+                && self::action($order, $payment) === ($submit ? 'refund' : 'reconcile'), 409, 'Invalid refund state.');
             if ($submit) {
                 StaffAction::record($actor, 'refund', $order, $reason, ['payment_status' => 'refund_due'],
                     ['payment_status' => 'refunding', 'amount_minor' => $order->total_minor]);
@@ -111,9 +135,12 @@ class BkashPayments
         }
         $refund = $this->gateway->refund($order, $payment, $submit);
 
-        return DB::transaction(function () use ($payment, $refund) {
+        return DB::transaction(function () use ($payment, $refund, $actor, $submit) {
             $order = Order::lockForUpdate()->findOrFail($payment->order_id);
             if ($order->payment_status === 'refunding') {
+                StaffAction::record($actor, 'refund_confirmed', $order,
+                    $submit ? 'Refund confirmed on submission' : 'Refund confirmed by status check',
+                    ['payment_status' => 'refunding'], ['payment_status' => 'refunded', 'amount_minor' => $order->total_minor]);
                 $payment->refund_id = $refund;
                 $payment->save();
                 $order->payment_status = 'refunded';

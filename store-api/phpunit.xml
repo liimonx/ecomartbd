@@ -18,6 +18,9 @@
         </include>
     </source>
     <php>
+        <env name="STAFF_WRITE_PERMISSIONS" value="catalog,inventory,fulfillment,finance" force="true"/>
+        <env name="ADMIN_URL" value="http://localhost:3001" force="true"/>
+        <env name="SANCTUM_STATEFUL_DOMAINS" value="localhost:3000,localhost:3001,localhost:8000" force="true"/>
         <env name="APP_ENV" value="testing"/>
         <env name="APP_MAINTENANCE_DRIVER" value="file"/>
         <env name="BKASH_SANDBOX_ENABLED" value="false" force="true"/>

@@ -85,7 +85,7 @@ class SessionTest extends TestCase
     {
         $this->withHeader('Origin', 'https://other.example.test')
             ->postJson('/api/register', self::ACCOUNT)->assertForbidden()
-            ->assertHeader('Access-Control-Allow-Origin', 'http://localhost:3000');
+            ->assertHeaderMissing('Access-Control-Allow-Origin');
         $this->assertDatabaseCount('users', 0);
     }
 

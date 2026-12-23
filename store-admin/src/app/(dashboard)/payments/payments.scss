@@ -1,0 +1,20 @@
+.orders.payments {
+  .filters { grid-template-columns: repeat(3,minmax(0,1fr)) auto auto; }
+  .creating, .executing, .refunding { background: #e7f0fc; color: #234a79; }
+  .refunded { background: #e0f3e7; color: #135336; }
+  .box { max-width: 680px; }
+  .box button { width: auto; }
+  .box p { margin-bottom: 16px; }
+  .box small { margin: 8px 0 20px; }
+  .box [role=alert] { color: #972e16; }
+  .box dialog button { margin-top: 0; }
+  blockquote { white-space: pre-wrap; margin: 12px 0; padding: 12px; background: #f1f5f1; border-radius: 8px; }
+  @media(max-width: 1050px) {
+    .filters { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  }
+  @media(max-width: 620px) {
+    .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .filters label:first-child { grid-column: 1/-1; }
+    .spread h1 { font-size: 30px; }
+  }
+}

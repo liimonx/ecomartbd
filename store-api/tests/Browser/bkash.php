@@ -32,11 +32,24 @@ $app->booted(function () use ($app) {
         $reference = substr($request['paymentID'], strlen('fixture-'));
         $result = ['amount' => '522.50', 'currency' => 'BDT', 'transactionStatus' => 'Completed'];
         if ($operation === 'refund') {
-            abort_unless($request['trxID'] === 'trx-'.$reference && $request['amount'] === '522.50', 500);
+            abort_unless($request['trxID'] === 'trx-'.$reference, 500);
+            $key = 'simulated-refund-'.$reference;
+            if (isset($request['amount'])) {
+                abort_unless($request['amount'] === '522.50', 500);
+                if (getenv('SIMULATE_REFUND_TIMEOUT') === '1') {
+                    // The provider accepted a single full refund but lost its response.
+                    cache()->add($key, 0, 600);
+                    cache()->increment($key);
+
+                    return Http::response([], 504);
+                }
+            } else {
+                abort_unless(getenv('SIMULATE_REFUND_TIMEOUT') === '1' && cache()->get($key) === 1, 500);
+            }
 
             return Http::response([...$result, 'originalTrxID' => $request['trxID'], 'refundTrxID' => 'refund-'.$reference]);
         }
-        abort_unless($operation === 'execute', 500);
+        abort_unless(in_array($operation, ['execute', 'status'], true), 500);
 
         return Http::response([...$result, 'paymentID' => $request['paymentID'],
             'merchantInvoiceNumber' => $reference, 'trxID' => 'trx-'.$reference]);

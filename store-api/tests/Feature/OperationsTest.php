@@ -52,9 +52,9 @@ class OperationsTest extends TestCase
         $editor = User::factory()->create();
         $this->artisan('store:role', ['email' => $editor->email, 'role' => 'catalog'])->assertSuccessful();
         $this->actingAs($editor->refresh());
-        $this->patchJson('/api/staff/products/1', ['published' => false, ...self::REASON])->assertOk();
+        $this->patchJson('/api/staff/products/1', ['published' => false, 'expected_version' => 1, ...self::REASON])->assertOk();
         $this->getJson('/api/products/medjool-dates')->assertNotFound();
-        $this->patchJson('/api/staff/variants/1/price', ['price_minor' => 555, 'regular_price_minor' => 699, ...self::REASON])
+        $this->patchJson('/api/staff/variants/1/price', ['expected_version' => 1, 'price_minor' => 555, 'regular_price_minor' => 699, ...self::REASON])
             ->assertOk()->assertJsonPath('data.price', '5.55');
         $this->postJson('/api/staff/variants/1/adjustments')->assertForbidden();
         $this->actingAs(User::factory()->create(['role' => 'inventory']));
@@ -109,6 +109,32 @@ class OperationsTest extends TestCase
         $this->patchJson($path, ['status' => 'delivered', ...self::REASON])->assertOk();
         $this->actingAs($buyer)->getJson("/api/orders/$id")->assertJsonPath('data.tracking_number', 'TR-19')
             ->assertJsonPath('data.status', 'completed')->assertJsonPath('data.fulfillment_status', 'delivered');
+        $this->assertDatabaseCount('stock_adjustments', 0);
+    }
+
+    public function test_staff_order_filters_and_detail_keep_customer_contact_private(): void
+    {
+        $this->getJson('/api/staff/orders/1')->assertUnauthorized();
+        $this->buyer();
+        $id = $this->postJson('/api/orders', self::CONTACT)->assertCreated()->json('data.id');
+        $path = "/api/staff/orders/$id";
+        $this->getJson($path)->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'finance']));
+        $this->getJson($path)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('data.items.0.quantity', 2)->assertJsonMissingPath('data.address')
+            ->assertJsonMissingPath('data.name')->assertJsonMissingPath('data.email');
+        $this->getJson('/api/staff/orders/999999')->assertNotFound();
+        $this->getJson("/api/staff/orders?id=$id&status=confirmed&payment_method=test&payment_status=unpaid&fulfillment_status=unfulfilled")
+            ->assertOk()->assertJsonPath('meta.total', 1)->assertJsonMissingPath('data.0.email');
+        foreach (['id=999999', 'status=cancelled', 'payment_method=bkash', 'payment_status=paid', 'fulfillment_status=packed'] as $filter) {
+            $this->getJson("/api/staff/orders?$filter")->assertOk()->assertJsonCount(0, 'data');
+        }
+        $this->getJson('/api/staff/orders?id=-1&status=unknown')->assertUnprocessable()->assertJsonValidationErrors(['id', 'status']);
+        $this->patchJson("$path/fulfillment", ['status' => 'packed', ...self::REASON])->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'fulfillment']));
+        $this->patchJson("$path/fulfillment", ['status' => 'cancelled', 'expected_payment_status' => 'paid', ...self::REASON])->assertConflict();
+        $this->patchJson("$path/fulfillment", ['status' => 'packed', ...self::REASON])->assertOk();
+        $this->patchJson("$path/fulfillment", ['status' => 'cancelled', 'expected_fulfillment_status' => 'unfulfilled', ...self::REASON])->assertConflict();
         $this->assertDatabaseCount('stock_adjustments', 0);
     }
 

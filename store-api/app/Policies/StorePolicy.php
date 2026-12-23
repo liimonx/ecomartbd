@@ -6,6 +6,8 @@ use App\Models\User;
 
 class StorePolicy
 {
+    public const ABILITIES = ['catalog', 'inventory', 'fulfillment', 'finance', 'audit', 'staff-orders'];
+
     public const ROLES = ['customer', 'catalog', 'inventory', 'fulfillment', 'finance', 'admin'];
 
     public function catalog(User $user): bool

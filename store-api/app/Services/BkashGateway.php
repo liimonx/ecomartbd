@@ -12,14 +12,24 @@ class BkashGateway
 {
     private const BASE = 'https://tokenized.sandbox.bka.sh/v1.2.0-beta/tokenized/checkout/';
 
+    public static function configured(): bool
+    {
+        if (! config('store.bkash.enabled') || config('store.currency') !== 'BDT'
+            || app()->isProduction() || ! str_starts_with(config('app.url'), 'https://')) {
+            return false;
+        }
+        foreach (['username', 'password', 'app_key', 'app_secret'] as $key) {
+            if (blank(config('store.bkash.'.$key))) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     public static function ensureConfigured(): void
     {
-        abort_unless(config('store.bkash.enabled') && config('store.currency') === 'BDT'
-            && ! app()->isProduction() && str_starts_with(config('app.url'), 'https://'),
-            503, 'bKash sandbox requires a non-production HTTPS application and a BDT catalog.');
-        foreach (['username', 'password', 'app_key', 'app_secret'] as $key) {
-            abort_if(blank(config('store.bkash.'.$key)), 503, 'Missing bKash sandbox credentials.');
-        }
+        abort_unless(self::configured(), 503, 'bKash sandbox is unavailable.');
     }
 
     public function create(Order $order, BkashPayment $payment): array

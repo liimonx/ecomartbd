@@ -86,6 +86,48 @@ class BkashTest extends TestCase
         return BkashPayment::sole();
     }
 
+    public function test_finance_queue_filters_and_private_actions(): void
+    {
+        $payment = $this->start();
+        $id = $payment->order_id;
+        $url = "/api/staff/payments/$id";
+        $this->getJson('/api/staff/payments')->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'fulfillment']));
+        $this->getJson($url)->assertForbidden();
+        $this->postJson("/api/staff/orders/$id/reconcile")->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => 'finance']));
+        $this->getJson('/api/staff/payments')->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('meta.total', 1)->assertJsonPath('data.0.payment_status', 'pending')
+            ->assertJsonMissingPath('data.0.email')->assertJsonMissingPath('data.0.checkout_url');
+        $this->getJson('/api/staff/payments?payment_status=bad&page=0')->assertUnprocessable();
+        $this->getJson('/api/staff/payments?payment_method=test')->assertJsonCount(0, 'data');
+        $this->getJson($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private')
+            ->assertJsonPath('data.action', 'reconcile')->assertJsonPath('data.total', '699.00')
+            ->assertJsonMissingPath('data.payment_id')->assertJsonMissingPath('data.transaction_id')
+            ->assertJsonMissingPath('data.reference')->assertJsonMissingPath('data.address');
+        config(['store.bkash.enabled' => false]);
+        $this->getJson($url)->assertJsonPath('data.action', 'unavailable');
+        config(['store.bkash.enabled' => true]);
+        $this->postJson("/api/staff/orders/$id/reconcile")->assertOk()->assertJsonPath('data.payment_status', 'paid');
+        $this->getJson('/api/staff/payments')->assertJsonCount(0, 'data');
+        $this->getJson("/api/staff/payments?id=$id&payment_status=all")->assertJsonCount(1, 'data');
+        $this->getJson($url)->assertJsonPath('data.action', null);
+        $this->postJson("/api/staff/orders/$id/refund", ['reason' => 'Too early'])->assertConflict();
+        $this->assertDatabaseHas('staff_actions', ['action' => 'payment_reconciled', 'subject_id' => $id]);
+        Http::assertSentCount(4);
+    }
+
+    public function test_pending_without_checkout_has_no_finance_action(): void
+    {
+        $quote = $this->postJson('/api/checkout/quote')->json('data.quote_id');
+        $id = $this->postJson('/api/orders', ['name' => 'Buyer', 'address' => 'Example', 'email' => 'buyer@example.test', 'quote_id' => $quote])
+            ->assertCreated()->json('data.id');
+        $this->actingAs(User::factory()->create(['role' => 'finance']));
+        $this->getJson("/api/staff/payments/$id")->assertOk()->assertJsonPath('data.action', null);
+        $this->postJson("/api/staff/orders/$id/reconcile")->assertNotFound();
+        Http::assertNothingSent();
+    }
+
     public function test_invalid_checkout_host_is_rejected_without_clearing_the_order(): void
     {
         $this->scenario = 'bad_url';
@@ -113,7 +155,7 @@ class BkashTest extends TestCase
         }
         Http::assertSentCount(6);
         $this->assertDatabaseCount('stock_adjustments', 1);
-        $this->assertDatabaseCount('staff_actions', 2);
+        $this->assertDatabaseCount('staff_actions', 3);
     }
 
     public function test_gateway_cannot_use_usd_or_missing_credentials(): void
@@ -144,16 +186,20 @@ class BkashTest extends TestCase
             ->assertOk()->assertJsonPath('data.payment_status', 'refund_due');
         $this->postJson("/api/staff/orders/$id/refund", ['reason' => 'Test'])->assertForbidden();
         $this->actingAs(User::factory()->create(['role' => 'finance']));
+        $this->getJson("/api/staff/payments/$id")->assertJsonPath('data.action', 'refund');
         $this->scenario = 'refund_timeout';
         $this->postJson("/api/staff/orders/$id/refund", ['reason' => 'Test'])->assertStatus(502);
+        $this->getJson("/api/staff/payments/$id")->assertJsonPath('data.action', 'reconcile');
         $this->postJson("/api/staff/orders/$id/refund", ['reason' => 'Test'])->assertConflict();
         $this->postJson("/api/staff/orders/$id/reconcile")->assertOk()->assertJsonPath('data.payment_status', 'refunded');
         $this->postJson("/api/staff/orders/$id/refund", ['reason' => 'Test'])->assertOk();
         $this->getJson($url.'?paymentID=P1&status=success')->assertRedirect();
+        $this->getJson("/api/staff/payments/$id")->assertJsonPath('data.action', null);
         $this->assertDatabaseHas('bkash_payments', ['transaction_id' => 'TR1', 'refund_id' => 'RF1']);
         $this->assertDatabaseCount('stock_adjustments', 1);
         $this->assertDatabaseHas('variants', ['id' => 1, 'stock' => 3]);
         $this->assertDatabaseHas('orders', ['id' => $id, 'payment_status' => 'refunded']);
+        $this->assertDatabaseHas('staff_actions', ['action' => 'refund_confirmed', 'subject_id' => $id, 'reason' => 'Refund confirmed by status check']);
         Http::assertSentCount(10);
     }
 

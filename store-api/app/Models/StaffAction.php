@@ -8,7 +8,7 @@ class StaffAction extends Model
 {
     public $timestamps = false;
 
-    protected $casts = ['before' => 'array', 'after' => 'array'];
+    protected $casts = ['before' => 'array', 'after' => 'array', 'created_at' => 'immutable_datetime'];
 
     public static function record(User $actor, string $action, Model $subject, string $reason, array $before, array $after): self
     {
@@ -20,6 +20,7 @@ class StaffAction extends Model
         $entry->reason = $reason;
         $entry->before = $before;
         $entry->after = $after;
+        $entry->created_at = now();
         $entry->save();
 
         return $entry;

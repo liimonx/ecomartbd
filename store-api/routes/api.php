@@ -6,7 +6,11 @@ use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\SessionController;
+use App\Http\Controllers\StaffCatalogController;
 use App\Http\Controllers\StaffController;
+use App\Http\Controllers\StaffDashboardController;
+use App\Http\Controllers\StaffPaymentController;
+use App\Http\Controllers\StaffSessionController;
 use App\Http\Middleware\RequireFrontendSession;
 use Illuminate\Support\Facades\Route;
 
@@ -54,14 +58,25 @@ Route::middleware(['auth:sanctum', 'throttle:30,1,payment'])->group(function () 
 Route::get('/payments/bkash/{reference}', [BkashController::class, 'callback'])
     ->whereUuid('reference')->middleware('throttle:60,1,bkash');
 
+Route::post('/staff/login', [StaffSessionController::class, 'login'])
+    ->middleware(['throttle:5,1,staff-login', RequireFrontendSession::class])->block();
+
 Route::middleware('auth:sanctum')->prefix('staff')->where(['id' => '[1-9][0-9]{0,17}'])->group(function () {
-    Route::patch('/products/{id}', [StaffController::class, 'product'])->can('catalog');
-    Route::patch('/variants/{id}/price', [StaffController::class, 'price'])->can('catalog');
-    Route::post('/variants/{id}/adjustments', [StaffController::class, 'adjust'])->can('inventory');
+    Route::get('/overview', [StaffDashboardController::class, 'overview']);
+    Route::get('/me', [StaffSessionController::class, 'me']);
+    Route::get('/products', [StaffCatalogController::class, 'products'])->can('catalog');
+    Route::get('/products/{id}', [StaffCatalogController::class, 'show'])->can('catalog');
+    Route::get('/variants', [StaffCatalogController::class, 'variants'])->can('inventory');
+    Route::patch('/products/{id}', [StaffController::class, 'product'])->can('write-catalog');
+    Route::patch('/variants/{id}/price', [StaffController::class, 'price'])->can('write-catalog');
+    Route::post('/variants/{id}/adjustments', [StaffController::class, 'adjust'])->can('write-inventory');
+    Route::get('/payments', [StaffPaymentController::class, 'index'])->can('finance');
+    Route::get('/payments/{id}', [StaffPaymentController::class, 'show'])->can('finance');
     Route::get('/orders', [StaffController::class, 'orders'])->can('staff-orders');
+    Route::get('/orders/{id}', [StaffController::class, 'order'])->can('staff-orders');
     Route::get('/orders/{id}/shipping', [StaffController::class, 'shipping'])->can('fulfillment');
-    Route::patch('/orders/{id}/fulfillment', [StaffController::class, 'fulfillment'])->can('fulfillment');
-    Route::post('/orders/{id}/refund', [BkashController::class, 'refund'])->can('finance');
-    Route::post('/orders/{id}/reconcile', [BkashController::class, 'reconcile'])->can('finance');
-    Route::get('/audit', [StaffController::class, 'audit'])->can('audit');
+    Route::patch('/orders/{id}/fulfillment', [StaffController::class, 'fulfillment'])->can('write-fulfillment');
+    Route::post('/orders/{id}/refund', [BkashController::class, 'refund'])->can('write-finance');
+    Route::post('/orders/{id}/reconcile', [BkashController::class, 'reconcile'])->can('write-finance');
+    Route::get('/audit', [StaffDashboardController::class, 'audit'])->can('audit');
 });

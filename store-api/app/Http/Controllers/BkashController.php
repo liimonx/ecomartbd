@@ -29,7 +29,7 @@ class BkashController extends Controller
         }
 
         // The storefront must read the authenticated order for the actual status.
-        return redirect()->away(rtrim(config('cors.allowed_origins.0'), '/').'/orders/'.$payment->order_id)
+        return redirect()->away(rtrim(config('store.frontend_url'), '/').'/orders/'.$payment->order_id)
             ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
     }
 
@@ -45,9 +45,10 @@ class BkashController extends Controller
     {
         $payment = BkashPayment::where('order_id', $id)->whereNotNull('payment_id')->firstOrFail();
         $order = Order::findOrFail($id);
+        abort_unless(BkashPayments::action($order, $payment) === 'reconcile', 409, 'No reconciliation available.');
         $order = $order->payment_status === 'refunding'
             ? $this->payments->refund($id, $request->user(), 'Reconcile refund', false)
-            : $this->payments->complete($payment, false);
+            : $this->payments->complete($payment, false, $request->user());
 
         return (new OrderResource($order->load('items')))->response()->header('Cache-Control', 'private, no-store');
     }
