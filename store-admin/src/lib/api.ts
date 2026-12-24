@@ -7,7 +7,7 @@ export const api = axios.create({ ...options, baseURL, withXSRFToken: true });
 
 api.interceptors.request.use(async config => {
   if (config.method !== "get") {
-    await axios.get(new URL("/sanctum/csrf-cookie", baseURL).href, { ...options, signal: config.signal });
+    await axios.get(new URL("/sanctum/csrf-cookie", new URL(baseURL, window.location.origin)).href, { ...options, signal: config.signal });
   }
   return config;
 });
