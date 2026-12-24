@@ -25,6 +25,8 @@ export default function StorefrontFooter({ collections }: { collections: Collect
         <FooterLink href="/login" linkComponent={Link}>Login</FooterLink>
         <FooterLink href="/register" linkComponent={Link}>Register</FooterLink>
         </>}
+        <FooterLink href="/profile" linkComponent={Link}>My Profile</FooterLink>
+        <FooterLink href="/settings" linkComponent={Link}>Account Settings</FooterLink>
         <FooterLink href="/orders" linkComponent={Link}>My Orders</FooterLink>
         <FooterLink href="/cart" linkComponent={Link}>Cart</FooterLink>
       </FooterSection>

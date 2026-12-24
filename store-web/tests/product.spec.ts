@@ -18,7 +18,9 @@ test("gallery, variant stock and subtotal respond to selection", async ({ page }
   await button("Increase quantity").click();
   await button("Increase quantity").click();
   await expect(button("Increase quantity")).toBeDisabled();
-  await button("500 g").click();
+  const salePack = main.getByRole("button", { name: /500 g.*৳1,199.00/ });
+  await salePack.click();
+  await expect(salePack).toHaveAttribute("aria-pressed", "true");
   await button("Increase quantity").click();
   await expect(main).toContainText("৳2,398.00");
   await expect(main).toContainText("Save ৳400.00");
@@ -27,7 +29,7 @@ test("gallery, variant stock and subtotal respond to selection", async ({ page }
     await main.screenshot({ path: info.outputPath(`product-${width}.png`) });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   }
-  await button("1000 g").click();
+  await main.getByRole("button", { name: /1000 g.*Sold out/ }).click();
   await expect(button("Out of Stock")).toBeDisabled();
   await expect(button("Buy Now")).toBeDisabled();
 });

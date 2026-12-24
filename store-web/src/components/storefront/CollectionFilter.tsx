@@ -1,8 +1,10 @@
 "use client";
 
+import { SlidersHorizontal } from "@phosphor-icons/react";
+import styles from "./Catalog.module.css";
 import type { CatalogSettings } from "@/lib/types";
 import type { Filters } from "@/lib/catalogFilters";
-import { Select, Checkbox } from "@shohojdhara/atomix";
+import { Checkbox } from "@shohojdhara/atomix";
 
 const SORT_OPTIONS = [
   { value: "default", label: "Default" },
@@ -37,20 +39,12 @@ export default function CollectionFilter({
   }));
 
   return (
-    <div className="u-flex u-flex-column u-gap-6">
-      <div>
-        <p className="u-font-semibold u-mb-2">Sort By</p>
-        <Select
-          id="sort"
-          className="u-w-100"
-          options={SORT_OPTIONS}
-          value={sort}
-          onChange={(e) => onSortChange(e.target.value as Filters["sort"])}
-        />
-      </div>
-      {bands.length > 0 && <div>
-        <p className="u-font-semibold u-mb-2">Price Range</p>
-        <div className="u-flex u-flex-column u-gap-2">
+    <div className="u-flex u-flex-wrap u-items-center u-justify-between u-gap-4">
+      {bands.length > 0 && <div className="u-flex u-flex-wrap u-items-center u-gap-3">
+        <span className="u-flex u-items-center u-gap-2 u-text-sm u-font-bold">
+          <SlidersHorizontal aria-hidden size={19} /> Price Range
+        </span>
+        <div className={`${styles.bands} u-grid u-gap-3`}>
           {bands.map((range) => (
             <Checkbox
               key={range.value}
@@ -62,6 +56,13 @@ export default function CollectionFilter({
           ))}
         </div>
       </div>}
+      <div className={`${styles.sort} u-flex u-items-center u-gap-3`}>
+        <label htmlFor="sort" className="u-font-bold u-text-sm">Sort By</label>
+        <select id="sort" className="c-input u-w-100" value={sort}
+          onChange={(event) => onSortChange(event.target.value as Filters["sort"])}>
+          {SORT_OPTIONS.map(({ value, label }) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
     </div>
   );
 }

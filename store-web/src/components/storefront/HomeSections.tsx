@@ -4,43 +4,24 @@ import { placeholder, replaceMissingImage } from "./catalogImages";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Package, Tag, Wallet } from "@phosphor-icons/react";
-import { Accordion, Block, Button, Card, Grid, GridCol } from "@shohojdhara/atomix";
+import { Accordion, Block, Button, Grid, GridCol } from "@shohojdhara/atomix";
 
 import type { CollectionSummary } from "@/lib/types";
+import home from "./Home.module.css";
 import styles from "./ShoppingFAQ.module.css";
 
 export function ShopCollections({ categories }: { categories: CollectionSummary[] }) {
   if (!categories.length) return null;
   return (
-    <Block spacing="md" style={{ background: "var(--atomix-primary-gradient)" }}>
+    <Block spacing="md" className={home.categories}>
       <h2 className="u-mb-5 u-text-center u-text-xl u-text-md-2xl">Shop by Category</h2>
-      <div className="u-flex u-flex-wrap u-justify-center u-gap-3 u-gap-lg-5">
+      <div className={`${home.tiles} u-flex u-flex-wrap u-justify-center`}>
         {categories.map(({ name, slug, thumbnail }) => (
-          <Link
-            key={slug}
-            href={`/collections/${slug}`}
-            aria-label={name}
-          >
-            <Card
-              elevation="sm"
-              hoverable
-              hoverElevation="md"
-              variant="primary"
-            >
-              <div className="u-flex u-flex-column u-items-center u-gap-2">
-                <Image
-                  src={thumbnail ?? placeholder}
-                  alt=""
-                  onError={replaceMissingImage}
-                  width={108}
-                  height={108}
-                  className="u-max-w-full u-h-auto u-rounded-circle"
-                />
-                <span className="u-text-xs u-text-lg-sm u-font-bold u-text-uppercase u-text-center u-text-secondary-emphasis">
-                  {name}
-                </span>
-              </div>
-            </Card>
+          <Link key={slug} href={`/collections/${slug}`} aria-label={name}
+            className="u-flex u-flex-column u-items-center u-gap-2 u-font-bold u-text-uppercase u-text-center">
+            <Image src={thumbnail ?? placeholder} alt="" onError={replaceMissingImage}
+              width={88} height={88} className="u-rounded-circle u-object-fit-cover" />
+            {name}
           </Link>
         ))}
       </div>

@@ -60,9 +60,8 @@ test("collection filter and sort components work together", async ({ page }) => 
   await expect(main).toContainText("4 products");
   await main.getByText("Under ৳250", { exact: true }).click();
   await expect(main).toContainText("9 products");
-  await main.locator(".c-select__selected").click();
-  await main.locator("#sort-opt-price-desc").click();
-  await expect(main.getByRole("link").first()).toHaveText("Wildflower Honey");
+  await main.getByRole("combobox", { name: "Sort By" }).selectOption("price-desc");
+  await expect(main.getByRole("region", { name: "Product results" }).getByRole("link").first()).toHaveText("Wildflower Honey");
 });
 
 test("Atomix navigation follows links and closes the mobile menu", async ({ page }) => {

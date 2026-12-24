@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRef, useState } from "react";
-import { MagnifyingGlass } from "@phosphor-icons/react";
+import { MagnifyingGlass, UserCircle } from "@phosphor-icons/react";
 import { Navbar, Nav, NavItem, Button, Badge, Input, ColorModeToggle } from "@shohojdhara/atomix";
 import { useMutation } from "@/lib/useMutation";
 import { useCartStore } from "@/store/cartStore";
@@ -64,6 +64,7 @@ export default function StorefrontNavbar({ collections }: { collections: Collect
         </form>
         {user ? (
           <>
+            <Button as={Link} href="/profile" variant="ghost" iconOnly icon={<UserCircle size={22} />} aria-label="My profile" onClick={close} />
             <Link href="/orders" onClick={close}>Orders</Link>
             <Button variant="ghost" disabled={pending} onClick={() => run(async () => {
               await logout();

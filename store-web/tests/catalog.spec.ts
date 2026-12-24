@@ -23,11 +23,11 @@ test("filtered pagination survives copying and browser history", async ({ page }
   await main.getByRole("link", { name: "Next" }).click();
   await expect(main).toContainText("Page 2 of 3");
   const copied = page.url();
-  await expect(main.getByRole("link").first()).toHaveText("Golden Raisins");
+  await expect(main.getByRole("region", { name: "Product results" }).getByRole("link").first()).toHaveText("Golden Raisins");
   await page.goBack();
-  await expect(main.getByRole("link").first()).toHaveText("Wildflower Honey");
+  await expect(main.getByRole("region", { name: "Product results" }).getByRole("link").first()).toHaveText("Wildflower Honey");
   await page.goto(copied);
-  await expect(main.getByRole("link").first()).toHaveText("Golden Raisins");
+  await expect(main.getByRole("region", { name: "Product results" }).getByRole("link").first()).toHaveText("Golden Raisins");
   await expect(main.locator("input[id^=price-]:checked")).toHaveCount(2);
 });
 

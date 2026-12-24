@@ -8,6 +8,7 @@ import { ArrowClockwise, ArrowLeft, Package } from "@phosphor-icons/react";
 import { Read } from "@/components/Read";
 import { storefront } from "@/lib/api";
 import { Editor } from "./Editor";
+import { useSession } from "@/components/Session";
 import { detail, products, variants, query, taka, type Product, type Pagination } from "./model";
 import "./catalog.scss";
 
@@ -61,6 +62,7 @@ function ProductRow({product, search}:{product:Product;search:string}) {
 }
 
 function Listing({inventory,search}:{inventory:boolean;search:string}) {
+  const {user} = useSession();
   const router = useRouter();
   const values = new URLSearchParams(search);
   const base = inventory ? "/inventory" : "/products";
@@ -76,7 +78,7 @@ function Listing({inventory,search}:{inventory:boolean;search:string}) {
     {search && <Link href={base}>Clear filters</Link>}</div>;
   return <div className="catalog">
     <span className="eyebrow">Store operations</span>
-    <div className="spread"><h1>{inventory ? "Inventory" : "Products"}</h1>{refresh}</div>
+    <div className="spread"><h1>{inventory ? "Inventory" : "Products"}</h1>{!inventory && user?.write_abilities.includes("catalog") && <Link className="primary" href="/products/new">Add product</Link>}{refresh}</div>
     <p>{inventory ? "Review available units and adjust stock by SKU." : "Manage product visibility, descriptions and pack prices in BDT."}</p>
     <form className="filters" onSubmit={submit}>
       <label>Search<input type="search" name="q" maxLength={100} defaultValue={values.get("q") ?? ""} placeholder="Name, slug or SKU"/></label>

@@ -17,6 +17,47 @@ class StaffController extends Controller
 {
     private const REASON = ['required', 'string', 'max:255'];
 
+    public function createProduct(Request $request)
+    {
+        $input = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'slug' => ['required', 'string', 'max:255', 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/', 'unique:products,slug'],
+            'description' => ['required', 'string', 'max:10000'],
+            'published' => ['required', 'boolean:strict'],
+            'reason' => self::REASON,
+            'images' => ['present', 'array', 'max:20'],
+            'images.*' => ['required', 'string', 'max:1000', 'regex:~^/[a-zA-Z0-9/_-]+\.(?:webp|png|jpe?g)$~'],
+            'variants' => ['required', 'array', 'min:1', 'max:50'],
+            'variants.*.sku' => ['required', 'string', 'max:255', 'distinct', 'unique:variants,sku'],
+            'variants.*.name' => ['required', 'string', 'max:255'],
+            'variants.*.value' => ['required', 'string', 'max:255'],
+            'variants.*.price_minor' => ['required', 'integer:strict', 'between:0,2147483647'],
+            'variants.*.regular_price_minor' => ['present', 'nullable', 'integer:strict', 'between:0,2147483647'],
+            'variants.*.stock' => ['required', 'integer:strict', 'between:0,2147483647'],
+        ]);
+        foreach ($input['variants'] as $index => $variant) {
+            if ($variant['regular_price_minor'] !== null && $variant['regular_price_minor'] <= $variant['price_minor']) {
+                throw \Illuminate\Validation\ValidationException::withMessages(["variants.$index.regular_price_minor" => 'Regular price must exceed selling price.']);
+            }
+        }
+
+        return DB::transaction(function () use ($request, $input) {
+            $product = new Product;
+            $product->forceFill(collect($input)->only(['name', 'slug', 'description', 'published'])->all())->save();
+            foreach (array_values($input['images']) as $position => $path) {
+                $image = new \App\Models\ProductImage;
+                $image->forceFill(['product_id' => $product->id, 'position' => $position, 'path' => $path])->save();
+            }
+            foreach (array_values($input['variants']) as $position => $variant) {
+                $pack = new Variant;
+                $pack->forceFill([...$variant, 'product_id' => $product->id, 'position' => $position])->save();
+            }
+            StaffAction::record($request->user(), 'catalog', $product, $input['reason'],
+                [], $product->only(['name', 'slug', 'published']));
+            return response()->json(['data' => ['id' => $product->id]], 201)->header('Cache-Control', 'private, no-store');
+        });
+    }
+
     public function product(Request $request, int $id)
     {
         $input = $request->validate([

@@ -17,6 +17,8 @@ interface CartStore {
   syncCart: () => Promise<void>;
   bootstrap: () => Promise<void>;
   signIn: (path: "/login" | "/register", fields: Record<string, string>) => Promise<void>;
+  updateProfile: (fields: { name: string; email: string; current_password?: string }) => Promise<User>;
+  changePassword: (fields: { current_password: string; password: string; password_confirmation: string }) => Promise<void>;
   logout: () => Promise<void>;
   clear: () => void;
 }
@@ -103,6 +105,22 @@ export const useCartStore = create<CartStore>((set, get) => {
       channel?.postMessage("changed");
       await syncCart();
       next.throwIfAborted();
+    },
+    async updateProfile(fields) {
+      const signal = identity.signal;
+      const { data } = await api.patch("/user", fields, { signal });
+      signal.throwIfAborted();
+      const user = resource(userSchema).parse(data).data;
+      if (user.id !== get().user?.id) throw new Error("Unexpected account");
+      set({ user });
+      channel?.postMessage("changed");
+      return user;
+    },
+    async changePassword(fields) {
+      const signal = identity.signal;
+      const response = await api.patch("/user/password", fields, { signal });
+      signal.throwIfAborted();
+      if (response.status !== 204) throw new Error("Missing password update confirmation");
     },
     async logout() {
       const signal = identity.signal;

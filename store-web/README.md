@@ -17,6 +17,10 @@ Start Laravel using the [backend setup](../store-api/README.md) and seed a fresh
 
 Login, registration, cart, contact, quoted test checkout, order history and detail use the [Laravel session contract](docs/laravel-api.md). The shared session boundary restores identity and the server cart, including merged guest lines after login or registration. Open tabs recheck identity after sign-in and logout. Checkout reviews Laravel totals, recovers interrupted submissions using session storage and displays the stored receipt. For an eligible pending bKash order the storefront opens hosted sandbox checkout. It reads the authenticated receipt after returning. The Bangladesh storefront uses BDT only. Demo packs have illustrative whole-taka prices. Shipping, order discounts and tax default to zero. Keep real gateway calls disabled locally.
 
+## Customer account
+
+Signed-in customers can edit their name and email at `/profile` and change their password at `/settings`. Both routes use the existing session and return guests to the requested page after login. Changing an email or password requires the current password. Profile changes refresh other open tabs. No new database columns are required.
+
 ## Contact form
 
 The footer links to `/contact`. With the local database running, run `php artisan migrate` and `php artisan serve` from `../store-api`. Use `localhost` for both apps so Sanctum can establish a storefront session.

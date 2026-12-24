@@ -11,8 +11,10 @@ async function RelatedProducts({ request }: {
   return result?.data.length ? <ProductSection title="Related Products" products={result.data} /> : null;
 }
 
-export default async function ProductDetailPage({ params }: PageProps<"/products/[slug]">) {
+export default async function ProductDetailPage({ params, searchParams }: PageProps<"/products/[slug]">) {
   const { slug } = await params;
+  const { pack } = await searchParams;
+  const selected = typeof pack === "string" ? pack : undefined;
   const primary = primaryResource(() => catalogApi.product(slug));
   const related = catalogApi.related(slug, { per_page: 5 }).catch(() => null);
   const response = await primary;
@@ -20,7 +22,7 @@ export default async function ProductDetailPage({ params }: PageProps<"/products
   const { data } = response;
   return (
     <main>
-      <SingleProduct key={JSON.stringify([slug, data.variants, data.images])} product={data} />
+      <SingleProduct key={JSON.stringify([slug, data.variants, data.images, selected])} product={data} pack={selected} />
       <Suspense fallback={null}>
         <RelatedProducts request={related} />
       </Suspense>

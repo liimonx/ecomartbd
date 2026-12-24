@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountController;
 use App\Http\Controllers\BkashController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
@@ -21,6 +22,10 @@ Route::middleware(['throttle:5,1', RequireFrontendSession::class])->group(functi
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/user', [SessionController::class, 'show']);
+    Route::middleware([RequireFrontendSession::class, 'throttle:6,1,account'])->group(function () {
+        Route::patch('/user', [AccountController::class, 'update'])->block();
+        Route::patch('/user/password', [AccountController::class, 'password'])->block();
+    });
     Route::post('/logout', [SessionController::class, 'destroy'])->block();
 });
 
@@ -67,6 +72,7 @@ Route::middleware('auth:sanctum')->prefix('staff')->where(['id' => '[1-9][0-9]{0
     Route::get('/products', [StaffCatalogController::class, 'products'])->can('catalog');
     Route::get('/products/{id}', [StaffCatalogController::class, 'show'])->can('catalog');
     Route::get('/variants', [StaffCatalogController::class, 'variants'])->can('inventory');
+    Route::post('/products', [StaffController::class, 'createProduct'])->can('write-catalog');
     Route::patch('/products/{id}', [StaffController::class, 'product'])->can('write-catalog');
     Route::patch('/variants/{id}/price', [StaffController::class, 'price'])->can('write-catalog');
     Route::post('/variants/{id}/adjustments', [StaffController::class, 'adjust'])->can('write-inventory');

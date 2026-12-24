@@ -58,10 +58,10 @@ test("storefront sessions, checkout and interrupted order recovery", async ({ pa
     await expect(page).toHaveURL("/collections/all?q=Medjool");
     const main = page.getByRole("main");
     await main.getByRole("link", { name: "Medjool Dates" }).click();
-    await main.getByRole("button", { name: "500 g", exact: true }).click();
+    await main.getByRole("button", { name: /^500 g\b/ }).click();
     await expect(main).toContainText("৳1,199.00");
     await expect(main).toContainText("Save ৳200.00");
-    await main.getByRole("button", { name: "1000 g", exact: true }).click();
+    await main.getByRole("button", { name: /^1000 g\b/ }).click();
     await expect(main.getByRole("button", { name: "Out of Stock" })).toBeDisabled();
     await expect(page.locator('[aria-label="Related Products"]').getByRole("link").first()).toHaveText("Golden Raisins");
 
@@ -76,12 +76,12 @@ test("storefront sessions, checkout and interrupted order recovery", async ({ pa
     await page.goto("/collections/all?price_ranges[]=0-250&price_ranges[]=1000%2B&sort=price-desc&per_page=2");
     await expect(main).toContainText("5 products");
     await main.getByRole("link", { name: "Next" }).click();
-    await expect(main.getByRole("link").first()).toHaveText("Golden Raisins");
+    await expect(main.getByRole("region", { name: "Product results" }).getByRole("link").first()).toHaveText("Golden Raisins");
     const shared = page.url();
     await page.goBack();
-    await expect(main.getByRole("link").first()).toHaveText("Wildflower Honey");
+    await expect(main.getByRole("region", { name: "Product results" }).getByRole("link").first()).toHaveText("Wildflower Honey");
     await page.goto(shared);
-    await expect(main.getByRole("link").first()).toHaveText("Golden Raisins");
+    await expect(main.getByRole("region", { name: "Product results" }).getByRole("link").first()).toHaveText("Golden Raisins");
 
     const cartRead = page.waitForResponse(origin + "/api/cart");
     await page.goto("/cart");

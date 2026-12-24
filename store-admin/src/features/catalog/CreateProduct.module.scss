@@ -1,0 +1,75 @@
+.page {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 24px 24px 48px;
+  color: #18332c;
+}
+.back { color: #17604a; font-weight: 600; text-decoration: none; }
+.header {
+  margin: 20px 0 26px;
+  span { color: #426659; font-size: .85rem; font-weight: 600; }
+  h1 { margin: 4px 0; font-size: clamp(2rem, 4vw, 2.7rem); line-height: 1.15; }
+  p { margin: 8px 0 0; color: #52665e; }
+}
+.form { display: grid; gap: 18px; }
+.card {
+  background: #fff;
+  border: 1px solid #d6e1da;
+  border-radius: 14px;
+  padding: 24px;
+  min-width: 0;
+  h2 { margin: 0 0 6px; font-size: 1.3rem; }
+}
+.hint { margin: 0 0 20px; color: #52665e; font-size: .92rem; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.full { grid-column: 1 / -1; }
+.form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 600;
+  font-size: .9rem;
+}
+.form input:not([type=checkbox]), .form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #b7c9bf;
+  border-radius: 8px;
+  padding: 11px 12px;
+  font: inherit;
+  font-weight: 400;
+  color: #18332c;
+  background: #fff;
+}
+.form textarea { resize: vertical; }
+.form input:focus-visible, .form textarea:focus-visible { outline: 2px solid #21765a; outline-offset: 2px; }
+.form small { color: #52665e; font-size: .8rem; font-weight: 400; line-height: 1.5; }
+.card > small { display: block; margin-top: 7px; }
+.pack { padding: 16px; border: 1px solid #d6e1da; border-radius: 10px; background: #f7faf7; margin-bottom: 14px; }
+.packHeader { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; h3 { margin: 0; font-size: 1rem; } }
+.remove { color: #a13328; background: transparent; border: 0; cursor: pointer; }
+.form .check { flex-direction: row; align-items: flex-start; margin: 16px 0 20px; small { display: block; } }
+.check input { margin-top: 3px; accent-color: #17604a; }
+.secondary, .save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #b7c9bf;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+}
+.secondary { background: #fff; color: #17604a; }
+.save { background: #17604a; color: white; border-color: #17604a; }
+.actions { display: flex; justify-content: flex-end; gap: 12px; }
+.error { color: #a13328; }
+@media (max-width: 640px) {
+  .page { padding: 16px 12px 32px; }
+  .card { padding: 16px; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}

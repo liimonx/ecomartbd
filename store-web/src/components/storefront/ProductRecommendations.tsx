@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { Block, SectionIntro } from "@shohojdhara/atomix";
 import type { Product } from "@/lib/types";
+import home from "./Home.module.css";
 import ProductRow, { maxProducts } from "./ProductRow";
 
 const storageKey = "ecomart-recently-viewed";
 
-function recordVisit(slug: string): string[] {
+function recentSlugs(slug?: string): string[] {
   let previous: string[] = [];
   try {
     const saved: unknown = JSON.parse(localStorage.getItem(storageKey) ?? "[]");
@@ -19,6 +20,7 @@ function recordVisit(slug: string): string[] {
   } catch {
     // Discard malformed or unavailable history.
   }
+  if (!slug) return previous;
   try {
     localStorage.setItem(storageKey, JSON.stringify([slug, ...previous].slice(0, maxProducts)));
   } catch {
@@ -40,7 +42,7 @@ async function recentProduct(slug: string, signal: AbortSignal): Promise<Product
 
 export function ProductSection({ title, products }: { title: string; products: Product[] }) {
   return (
-    <Block spacing="lg" aria-label={title}>
+    <Block spacing="lg" aria-label={title} className={home.shelf}>
       <SectionIntro title={title} alignment="left" />
       {products.length ? (
         <ProductRow products={products} className="u-mt-4" />
@@ -53,16 +55,17 @@ export function ProductSection({ title, products }: { title: string; products: P
   );
 }
 
-export default function RecentlyViewed({ slug }: { slug: string }) {
+export default function RecentlyViewed({ slug }: { slug?: string }) {
   const [recent, setRecent] = useState<Product[]>([]);
   useEffect(() => {
     const controller = new AbortController();
-    const requests = recordVisit(slug).map(item => recentProduct(item, controller.signal));
+    const requests = recentSlugs(slug).map(item => recentProduct(item, controller.signal));
     Promise.all(requests).then(items => {
       if (!controller.signal.aborted) setRecent(items.filter(item => item !== null));
     });
     return () => controller.abort();
   }, [slug]);
 
+  if (!slug && !recent.length) return null;
   return <ProductSection title="Recently Viewed Products" products={recent} />;
 }

@@ -1,0 +1,79 @@
+.menu {
+  padding: 0;
+  overflow: hidden;
+}
+
+.cover {
+  position: relative;
+  height: 7rem;
+}
+
+.cover img {
+  object-fit: cover;
+}
+
+.identity {
+  padding-inline: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.identity .avatar {
+  position: relative;
+  margin-top: -2.25rem;
+  width: 4.5rem;
+  height: 4.5rem;
+  background: #ffdb91;
+  color: #153f2a;
+  border: 4px solid var(--atomix-body-bg);
+  font: 600 1.4rem Georgia, serif;
+}
+
+.link {
+  color: var(--atomix-body-color);
+  text-decoration: none;
+}
+
+.link:is([aria-current], :hover, :focus-visible) {
+  color: var(--atomix-brand-text-emphasis);
+  background: var(--atomix-brand-bg-subtle);
+}
+
+.link[aria-current] {
+  font-weight: 700;
+}
+
+.editor {
+  padding: clamp(1.25rem, 3.5vw, 3rem);
+}
+
+.heading {
+  font: 400 clamp(1.75rem, 3.4vw, 2.4rem)/1.15 Georgia, serif;
+  letter-spacing: -0.045em;
+}
+
+.fields {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  gap: 1.25rem;
+}
+
+@media (width < 1024px) {
+  .cover {
+    height: 5rem;
+  }
+
+  .menu nav {
+    flex-direction: row !important;
+    flex-wrap: wrap;
+  }
+
+  .menu .link {
+    flex: 1;
+    flex-direction: column;
+    text-align: center;
+    font-size: 0.875rem;
+  }
+}

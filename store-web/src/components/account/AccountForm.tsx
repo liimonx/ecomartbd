@@ -1,49 +1,16 @@
 "use client";
 
-import { useState, type FormEvent, type ReactNode } from "react";
+import { type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowRight, Eye, EyeSlash, Plant } from "@phosphor-icons/react";
+import { ArrowRight, Plant } from "@phosphor-icons/react";
 import { Block, Button } from "@shohojdhara/atomix";
 import { Form, FormGroup, Input } from "@shohojdhara/atomix/forms";
 import { useCartStore } from "@/store/cartStore";
 import { useMutation } from "@/lib/useMutation";
+import PasswordField from "./PasswordField";
 import styles from "./AccountForm.module.css";
-
-function PasswordField({ register, confirm = false }: { register: boolean; confirm?: boolean }) {
-  const [visible, setVisible] = useState(false);
-  const id = confirm ? "password_confirmation" : "password";
-  const label = confirm ? "Confirm Password" : "Password";
-  const Icon = visible ? EyeSlash : Eye;
-
-  return (
-    <FormGroup label={label} htmlFor={id} required>
-      <div className={styles.password}>
-        <Input
-          id={id}
-          name={id}
-          type={visible ? "text" : "password"}
-          autoComplete={register ? "new-password" : "current-password"}
-          placeholder={confirm ? "Repeat your password" : register ? "At least 8 characters" : "Enter your password"}
-          minLength={register ? 8 : undefined}
-          maxLength={register ? 255 : undefined}
-          required
-          fullWidth
-        />
-        <Button
-          className={styles.reveal}
-          type="button"
-          variant="ghost"
-          iconOnly
-          icon={<Icon size={20} aria-hidden />}
-          aria-label={`${visible ? "Hide" : "Show"} ${confirm ? "password confirmation" : "password"}`}
-          onClick={() => setVisible(!visible)}
-        />
-      </div>
-    </FormGroup>
-  );
-}
 
 export default function AccountForm({ mode, title }: { mode: "login" | "register"; title: ReactNode }) {
   const register = mode === "register";
@@ -51,7 +18,7 @@ export default function AccountForm({ mode, title }: { mode: "login" | "register
   const router = useRouter();
   const { signIn, loading } = useCartStore();
   const requested = useSearchParams().get("returnTo") ?? "";
-  const destination = /^\/(checkout|cart|orders(?:\/[1-9]\d*|\?page=[1-9]\d*)?)$/.test(requested) ? requested : "/";
+  const destination = /^\/(checkout|cart|profile|settings|orders(?:\/[1-9]\d*|\?page=[1-9]\d*)?)$/.test(requested) ? requested : "/";
   const suffix = destination === "/" ? "" : "?returnTo=" + encodeURIComponent(destination);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {

@@ -18,6 +18,8 @@ Client rows have a storefront caller. Available rows are implemented in Laravel 
 | Client | POST `/login` with email and password | 200 with User and session |
 | Client | POST `/register` with name, email, password and password_confirmation | 201 with User and session |
 | Client | GET `/user`, POST `/logout` | 200 with User, 204 on logout |
+| Client | PATCH `/user` with name, email and current_password when changing email | 200 with updated User. Changing the email resets email verification. |
+| Client | PATCH `/user/password` with current_password, password and password_confirmation | 204 with a regenerated session |
 | Client | GET `/catalog/settings` | Public currency and ordered price bands with key, minimum and nullable maximum |
 | Available | GET `/products?q=dates&sort=price-asc&page=1&per_page=12` | 200 with Product list and pagination |
 | Client | GET `/products/{slug}`, GET `/collections/{slug}` | 200 with Product or Collection, 404 when absent |
